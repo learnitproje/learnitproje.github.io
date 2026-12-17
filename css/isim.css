@@ -1,0 +1,170 @@
+/* Kullanıcı adı ekranı */
+.isim-ekrani {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 1;
+}
+
+.isim-ekrani.aktif {
+  display: flex;
+  opacity: 0;
+  animation: yavasGelis 1s ease-out 0.1s forwards;
+}
+
+/* Cinsiyet ekranıyla aynı iki sütunlu yapı */
+.isim-icerik {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  max-width: 780px;
+  width: 100%;
+  justify-content: center;
+}
+
+.isim-sol {
+  text-align: right;
+  max-width: 280px;
+}
+
+.isim-soru {
+  font-size: 40px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  margin-bottom: 14px;
+  text-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
+}
+
+.isim-not {
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Sağdaki isim giriş alanı ve buton sütunu */
+.isim-form-alani {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.isim-giris-kutusu {
+  width: 290px;
+  max-width: 100%;
+  padding: 13px 18px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 600;
+  outline: none;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.isim-giris-kutusu::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 500;
+  font-size: 17px;
+}
+
+.isim-giris-kutusu:focus {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.28);
+}
+
+/* Karakter sınırı aşıldığında veya eksik kaldığında input kenar vurgusu */
+.isim-giris-kutusu.hatali {
+  border-color: rgba(219, 87, 87, 0.74);
+  box-shadow: 0 0 14px rgba(223, 103, 103, 0.884);
+}
+
+/* Uyarı mesajı */
+.isim-uyari {
+  min-height: 20px;
+  max-width: 290px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #cc3e48;
+  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.isim-uyari.gorunur {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Varsayılan (henüz geçerli isim girilmemiş) buton durumu */
+.isim-devam-butonu {
+  margin-top: 2px;
+  align-self: flex-start;
+  padding: 10px 26px;
+  font-size: 16px;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.isim-devam-butonu .ok-ikon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Şartlara uymadığında: hafif aşağı iner, kararır ve tıklanamaz */
+.isim-devam-butonu.kilitli {
+  opacity: 0.42;
+  filter: brightness(0.65) saturate(0.75);
+  transform: translateY(8px);
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+/* Şartlara uyduğunda (4-12 karakter): normal konumuna gelir ve aktifleşir */
+.isim-devam-butonu.aktif-buton {
+  opacity: 1;
+  filter: brightness(1) saturate(1);
+  transform: translateY(0);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.isim-devam-butonu.aktif-buton:hover {
+  transform: translateY(-2px);
+}
+
+/* Küçük ekranlarda alt alta dizilim */
+@media (max-width: 680px) {
+  .isim-icerik {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .isim-sol {
+    text-align: center;
+  }
+
+  .isim-form-alani {
+    align-items: center;
+  }
+
+  .isim-uyari {
+    text-align: center;
+  }
+
+  .isim-devam-butonu {
+    align-self: center;
+  }
+}
