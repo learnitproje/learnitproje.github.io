@@ -1,0 +1,350 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #ffffff;
+}
+
+.ust-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 34px 0;
+  gap: 16px;
+}
+
+.geri-don-btn,
+.seviye-rozet {
+  min-height: 48px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.56);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.15) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #ffffff;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16), inset 0 1px 2px rgba(255, 255, 255, 0.65);
+}
+
+.geri-don-btn {
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.geri-don-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.22) 100%);
+}
+
+.seviye-sembol-svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.seviye-metin {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.cevir-kapsayici {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 26px 24px 56px;
+}
+
+.sayfa-baslik {
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: clamp(1.45rem, 2.8vw, 2.1rem);
+  font-weight: 800;
+  text-shadow: 0 3px 12px rgba(15, 23, 42, 0.22);
+}
+
+.cevir-kart {
+  padding: 32px 30px;
+  border-radius: 32px;
+  border: 2px solid rgba(255, 255, 255, 0.64);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.14) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.72);
+  animation: kartGiris 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kart-ust-satir {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.yon-etiket {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.sayac-etiket {
+  font-size: 0.95rem;
+  font-weight: 700;
+  opacity: 0.94;
+}
+
+.ilerleme-yol {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+
+.ilerleme-dolgu {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.72) 100%);
+  transition: width 0.3s ease;
+}
+
+.soru-alt-not {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.kaynak-kelime {
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
+  font-weight: 800;
+  margin-bottom: 24px;
+  text-shadow: 0 3px 12px rgba(15, 23, 42, 0.2);
+}
+
+.girdi-etiket {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  opacity: 0.95;
+}
+
+.cevap-girdi {
+  width: 100%;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.cevap-girdi::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.cevap-girdi:focus {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.geri-bildirim {
+  min-height: 28px;
+  margin-top: 14px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.geri-bildirim.dogru {
+  color: #bbf7d0;
+}
+
+.geri-bildirim.yanlis {
+  color: #fecaca;
+}
+
+.geri-bildirim.uyari {
+  color: #fef08a;
+}
+
+.buton-satiri {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.btn-ikincil,
+.btn-birincil {
+  padding: 13px 24px;
+  border-radius: 16px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  transition: transform 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+}
+
+.btn-ikincil {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.btn-birincil {
+  background: rgba(255, 255, 255, 0.92);
+  color: #1e293b;
+}
+
+.btn-ikincil:hover:not(:disabled),
+.btn-birincil:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn-ikincil:disabled,
+.btn-birincil:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ozet-baslik {
+  margin: 0 0 6px;
+  font-size: 1.7rem;
+  font-weight: 800;
+}
+
+.ozet-alt {
+  margin: 0 0 22px;
+  opacity: 0.92;
+}
+
+.ozet-istatistikler {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-kutu {
+  padding: 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  text-align: center;
+}
+
+.stat-sayi {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.stat-ad {
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.ozet-liste {
+  max-height: 290px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.ozet-satir {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.22);
+  border-left: 4px solid rgba(255, 255, 255, 0.5);
+  font-size: 0.9rem;
+}
+
+.ozet-satir.dogru {
+  border-left-color: #4ade80;
+}
+
+.ozet-satir.yanlis {
+  border-left-color: #f87171;
+}
+
+.ozet-satir.atlandi {
+  border-left-color: #facc15;
+}
+
+.ozet-yon {
+  display: block;
+  font-size: 0.76rem;
+  opacity: 0.8;
+}
+
+.ozet-sag {
+  text-align: right;
+}
+
+.ozet-cevap {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.88;
+}
+
+.ozet-rozet {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+@keyframes kartGiris {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .cevir-kart {
+    padding: 22px 18px;
+  }
+
+  .ozet-istatistikler {
+    grid-template-columns: 1fr;
+  }
+
+  .ozet-satir {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ozet-sag {
+    text-align: left;
+  }
+}

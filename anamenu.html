@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnIt - Ana Menü</title>
+  <link rel="icon" type="image/png" href="img/image.png" />
+  <link rel="stylesheet" href="css/arkaplan.css" />
+  <link rel="stylesheet" href="css/anamenu.css" />
+  <link rel="stylesheet" href="css/gununsozu.css" />
+  <link rel="stylesheet" href="css/gunlukseri.css" />
+</head>
+<body>
+  <section class="ana-menu-ekrani" id="anaMenuEkrani" aria-label="Ana Menü">
+    <button
+      type="button"
+      class="profil-kart"
+      id="profilKart"
+      onclick="profilDuzenleAc()"
+      aria-label="Profiliniz"
+    >
+      <span class="profil-kart-baslik">Profiliniz</span>
+
+      <div class="profil-kart-govde">
+        <div class="profil-resim-daire" id="anaMenuAvatar" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z" />
+          </svg>
+        </div>
+
+        <div class="profil-bilgi-sutunu">
+          <span class="profil-isim-satir" id="profilIsim">-</span>
+          <span class="profil-cinsiyet-satir" id="profilCinsiyet">-</span>
+          <div class="profil-seviye-satir">
+            <span class="profil-seviye-sekil" id="profilSeviyeSekil"></span>
+            <span class="profil-seviye-ad" id="profilSeviyeAd">-</span>
+          </div>
+        </div>
+      </div>
+    </button>
+    
+<!-- Sol Üst: Günlük Seri Kartı -->
+  <div class="seri-kart" id="seriKart">
+    <div class="seri-ust-baslik">Günlük Seri</div>
+    <div class="seri-ayirici"></div>
+
+    <!-- Ateş / Kül Görsel Alanı -->
+    <div class="seri-gorsel-alan">
+      <!-- 1. Sade Siyah Kül SVG (Seri 0 iken) -->
+      <div class="kul-konteyner gizli" id="seriKulGorsel">
+        <svg width="64" height="44" viewBox="0 0 64 44" fill="none">
+          <ellipse cx="32" cy="34" rx="22" ry="6" fill="#0f172a" opacity="0.45"/>
+        </svg>
+      </div>
+
+      <!-- 2. Gerçek Katmanlı Animasyonlu Alev SVG (Seri > 0 iken) -->
+      <div class="ates-konteyner gizli" id="seriAtesGorsel">
+        <span class="kivilcim k1"></span>
+        <span class="kivilcim k2"></span>
+
+        <svg class="ates-svg" id="atesSvg" width="64" height="68" viewBox="0 0 64 68" fill="none">
+          <!-- Dış Alev -->
+          <path class="alev-dis" d="M33.5 4C33.5 4 52 19.5 52 38.5C52 51.5 42.5 61 31.5 61C20.5 61 12 52 12 40.5C12 31 17.5 23.5 20.5 20.5C20 25.5 22.5 28.5 22.5 28.5C21.5 19 27.5 10 33.5 4Z" fill="url(#disAlevGrad)"/>
+          <!-- Orta Alev -->
+          <path class="alev-orta" d="M32.5 18C32.5 18 45 28.5 45 41.5C45 50.5 39 57 31.5 57C24 57 18.5 50.8 18.5 42.5C18.5 35.5 23 30 23 30C23 33.5 25 35 25 35C24.8 28 28.5 22 32.5 18Z" fill="url(#ortaAlevGrad)"/>
+          <!-- İç Parlak Çekirdek -->
+          <path class="alev-ic" d="M32 33C32 33 39 39 39 46.5C39 51.5 35.8 55 31.8 55C27.8 55 24.8 51.5 24.8 46.8C24.8 41.5 28.5 36.5 32 33Z" fill="url(#icAlevGrad)"/>
+
+          <defs>
+            <!-- Turuncu Normal Alev Gradyanları -->
+            <linearGradient id="disAlevGrad" x1="32" y1="4" x2="32" y2="61" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#ff3b00"/>
+              <stop offset="0.55" stop-color="#ff7300"/>
+              <stop offset="1" stop-color="#ff9e00"/>
+            </linearGradient>
+            <linearGradient id="ortaAlevGrad" x1="32" y1="18" x2="32" y2="57" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#ff8800"/>
+              <stop offset="1" stop-color="#ffd000"/>
+            </linearGradient>
+            <linearGradient id="icAlevGrad" x1="32" y1="33" x2="32" y2="55" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#fff380"/>
+              <stop offset="1" stop-color="#ffffff"/>
+            </linearGradient>
+
+            <!-- Kırmızı Uyarı Alev Gradyanları (Bugün yapılmadıysa) -->
+            <linearGradient id="kirmiziDisGrad" x1="32" y1="4" x2="32" y2="61" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#991b1b"/>
+              <stop offset="0.55" stop-color="#dc2626"/>
+              <stop offset="1" stop-color="#f87171"/>
+            </linearGradient>
+            <linearGradient id="kirmiziOrtaGrad" x1="32" y1="18" x2="32" y2="57" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#ef4444"/>
+              <stop offset="1" stop-color="#fca5a5"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <!-- Hareketli Ünlem İşareti -->
+        <div class="seri-unlem" id="seriUnlem" aria-hidden="true">!</div>
+      </div>
+    </div>
+
+    <!-- Büyük Rakam + Yanında İki Satır Yazı (Referans Görseldeki Gibi) -->
+    <div class="seri-orta-metin">
+      <span class="seri-buyuk-sayi" id="seriSayi">0</span>
+      <div class="seri-yan-satirlar">
+        <span class="seri-gun-kelime">Gün</span>
+        <span class="seri-alt-durum" id="seriDurumMetin">Günlük Seri!</span>
+      </div>
+    </div>
+
+    <!-- 7 Gün Daireleri -->
+    <div class="seri-gunler">
+      <div class="gun-daire" data-gun="pzt"></div>
+      <div class="gun-daire" data-gun="sal"></div>
+      <div class="gun-daire" data-gun="çar"></div>
+      <div class="gun-daire" data-gun="per"></div>
+      <div class="gun-daire" data-gun="cum"></div>
+      <div class="gun-daire" data-gun="ct"></div>
+      <div class="gun-daire" data-gun="paz"></div>
+    </div>
+
+    <!-- Alt Aksiyon Butonu -->                     
+    <button type="button" class="seri-aksiyon-btn" id="seriAksiyonBtn" onclick="seriSayfasinaGit()">
+      <span id="seriAksiyonMetin">Serine Başla</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>
+    </button>
+  </div>
+  </section>
+<button
+  type="button"
+  class="okuma-pratigi-kart"
+  id="okumaPratigiKart"
+  onclick="window.location.href='okuma_pratigi.html'"
+  aria-label="Okuma Pratiği"
+>
+  <div class="okuma-ikon-kapsayici" aria-hidden="true">
+    <svg class="okuma-kitap-svg" viewBox="0 0 64 64" fill="none">
+      <path
+        d="M9 17.5C9 15.57 10.57 14 12.5 14H15V49H12.5C10.57 49 9 47.43 9 45.5V17.5Z"
+        fill="currentColor"
+        fill-opacity="0.72"
+      />
+      <path
+        d="M49 14H51.5C53.43 14 55 15.57 55 17.5V45.5C55 47.43 53.43 49 51.5 49H49V14Z"
+        fill="currentColor"
+        fill-opacity="0.72"
+      />
+      <path
+        d="M17.5 13.5C22.4 13.5 26.9 15.1 30.5 17.8V51.2C26.9 48.6 22.4 47.4 17.5 47.4C16.67 47.4 16 46.73 16 45.9V15C16 14.17 16.67 13.5 17.5 13.5Z"
+        fill="currentColor"
+      />
+      <path
+        d="M46.5 13.5C41.6 13.5 37.1 15.1 33.5 17.8V51.2C37.1 48.6 41.6 47.4 46.5 47.4C47.33 47.4 48 46.73 48 45.9V15C48 14.17 47.33 13.5 46.5 13.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  </div>
+
+  <div class="okuma-metinler">
+    <div class="okuma-baslik">Okuma Pratiği</div>
+    <div class="okuma-aciklama">Kısa metinleri oku ve soruları yanıtla.(Günlük Yenilenir)</div>
+  </div>
+</button>
+  
+<button
+  type="button"
+  class="gunun-pratigi-kart"
+  id="gununPratigiKart"
+>
+  <div class="gunun-pratigi-ikon-kapsayici" aria-hidden="true">
+    <svg class="madalya-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sol şerit -->
+      <path d="M22 14H46L56 34L44 48L22 14Z" fill="currentColor" fill-opacity="0.92" />
+      <!-- Sağ şerit -->
+      <path d="M98 14H74L48 48L76 52L98 14Z" fill="currentColor" />
+      <!-- Madalya gövdesi (içinde yıldız kesimi için mask) -->
+      <mask id="madalyaYildizMaske">
+        <rect width="120" height="120" fill="white" />
+        <path
+          d="M60 66L64.6 75.3L74.9 76.8L67.4 84L69.2 94.3L60 89.4L50.8 94.3L52.6 84L45.1 76.8L55.4 75.3L60 66Z"
+          fill="black"
+          stroke="black"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+      </mask>
+      <circle cx="60" cy="80" r="28" fill="currentColor" mask="url(#madalyaYildizMaske)" />
+    </svg>
+  </div>
+
+  <div class="gunun-pratigi-metinler">
+    <h2 class="gunun-pratigi-baslik">Günün pratiğine başla!</h2>
+    <p class="gunun-pratigi-aciklama">
+      <span class="madde-nokta" aria-hidden="true"></span>
+      *Burada her gün yapabileceğin (kelime çevirme, boşluk doldurma gibi) alıştırmalar bulunur.
+    </p>
+  </div>
+</button>
+
+  <!-- Profil Düzenleme Penceresi -->
+  <div
+    class="profil-duzenle-katmani"
+    id="profilDuzenleKatmani"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="profilDuzenleBaslik"
+    aria-hidden="true"
+    onclick="katmanDisinaTiklandi(event)"
+  >
+    <form class="profil-duzenle-pencere" id="profilDuzenleForm" onsubmit="profilDegisiklikleriniKaydet(event)">
+      <div class="profil-duzenle-ust">
+        <h2 class="profil-duzenle-baslik" id="profilDuzenleBaslik">Profilini Düzenle</h2>
+        <button
+          type="button"
+          class="profil-duzenle-kapat"
+          onclick="profilDuzenleKapat()"
+          aria-label="Kapat"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="profil-duzenle-icerik">
+        <div class="duzenle-sol-sutun">
+          <div class="duzenle-foto-blok">
+            <div class="duzenle-foto-daire" id="duzenleFotoDaire" aria-hidden="true">
+              <svg width="58" height="58" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z" />
+              </svg>
+              <span class="duzenle-foto-rozet" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+              </span>
+            </div>
+
+            <input
+              type="file"
+              id="profilFotoDosya"
+              accept="image/*"
+              hidden
+              onchange="profilFotoSecildi(event)"
+            />
+            <button
+              type="button"
+              class="duzenle-ikincil-btn"
+              onclick="document.getElementById('profilFotoDosya').click()"
+            >
+              Fotoğrafı Değiştir
+            </button>
+          </div>
+
+          <div class="duzenle-seviye-blok">
+            <div class="duzenle-etiket">İngilizce Seviyen</div>
+
+            <div class="duzenle-mevcut-seviye" id="duzenleMevcutSeviye">
+              <span class="duzenle-seviye-ikon" id="duzenleSeviyeIkon"></span>
+              <span class="duzenle-seviye-isim" id="duzenleSeviyeIsim">Orta Seviye</span>
+            </div>
+
+            
+          </div>
+        </div>
+
+        <div class="duzenle-sag-sutun">
+          <div class="duzenle-alan">
+            <label class="duzenle-etiket" for="duzenleKullaniciAdi">Kullanıcı Adı</label>
+            <input
+              type="text"
+              id="duzenleKullaniciAdi"
+              class="duzenle-girdi"
+              minlength="4"
+              maxlength="12"
+              required
+            />
+          </div>
+
+          <div class="duzenle-alan duzenle-alan-buyuk">
+            <label class="duzenle-etiket" for="duzenleHakkimda">Hakkımda</label>
+            <textarea
+              id="duzenleHakkimda"
+              class="duzenle-alan-metin"
+              rows="4"
+              placeholder="Kendinden kısaca bahset..."
+            ></textarea>
+          </div>
+
+          <div class="duzenle-alan">
+            <input
+              type="text"
+              id="duzenleDurum"
+              class="duzenle-girdi"
+              placeholder="Durum"
+            />
+          </div>
+
+          <div class="duzenle-alan">
+            <input
+              type="text"
+              id="duzenleKonum"
+              class="duzenle-girdi"
+              placeholder="Konum"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="duzenle-alt-bar">
+        <button
+          type="button"
+          class="duzenle-iptal-btn"
+          onclick="profilDuzenleKapat()"
+        >
+          İptal
+        </button>
+        <button
+          type="submit"
+          class="duzenle-kaydet-btn"
+        >
+          Değişiklikleri Kaydet
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Sol Alt Bar (Günün Sözü + Ayarlar Butonu) -->
+  <div class="alt-sol-bar">
+    <aside class="gunun-sozu-kapsul" id="gununSozuKapsul" aria-label="Günün sözü">
+      <span class="gunun-sozu-etiket">Günün sözü:</span>
+      <div class="gunun-sozu-icerik">
+        <span class="gunun-sozu-ifade" id="gununSozuIfade">-</span>
+        <span class="gunun-sozu-anlam" id="gununSozuAnlam"></span>
+      </div>
+    </aside>
+
+    <button
+      type="button"
+      class="ayarlar-yuvarlak-btn"
+      id="ayarlarBtn"
+      onclick="ayarlarAc()"
+      aria-label="Ayarlar"
+      title="Ayarlar"
+    >
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3.5" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+      </svg>
+    </button>
+  </div>
+  
+<!-- Ayarlar Penceresi (İçeriksiz kutu iskeleti) -->
+  <div
+    class="ayarlar-katmani"
+    id="ayarlarKatmani"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ayarlarBaslik"
+    aria-hidden="true"
+    onclick="ayarlarDisinaTiklandi(event)"
+  >
+  
+    <div class="ayarlar-pencere" role="dialog" aria-modal="true" aria-labelledby="ayarlarBaslik">
+      <div class="ayarlar-ust">
+        <button type="button" class="ayarlar-geri-btn" onclick="ayarlarKapat()" aria-label="Geri">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <h2 id="ayarlarBaslik" class="ayarlar-baslik">Ayarlar</h2>
+        <span class="ayarlar-ust-bosluk" aria-hidden="true"></span>
+      </div>
+
+          <div class="ayarlar-govde">
+        <div class="ayarlar-satir">
+          <span class="ayarlar-satir-etiket">Tema:</span>
+
+          <div class="tema-secenekleri" role="radiogroup" aria-label="Tema seçimi">
+            <button
+              type="button"
+              class="tema-daire tema-daire-aero secili"
+              data-tema="aero"
+              onclick="temaSec('aero')"
+              aria-label="Mavi Mor Tema"
+              title="Mavi - Mor Tema"
+            ></button>
+
+            <button
+              type="button"
+              class="tema-daire tema-daire-yesil"
+              data-tema="yesil"
+              onclick="temaSec('yesil')"
+              aria-label="Yeşil Tema"
+              title="Yeşil Tema"
+            ></button>
+
+            <button
+              type="button"
+              class="tema-daire tema-daire-gunbatimi"
+              data-tema="gunbatimi"
+              onclick="temaSec('gunbatimi')"
+              aria-label="Sarı Turuncu Kırmızı Tema"
+              title="Sarı - Turuncu - Kırmızı Tema"
+            ></button>
+            <button
+              type="button"
+              class="tema-daire tema-daire-gece"
+              data-tema="gece"
+              onclick="temaSec('gece')"
+              aria-label="Koyu Mor Mavi Tema"
+              title="Koyu Mor - Koyu Mavi Tema"
+            ></button>
+          </div>
+        </div>
+          <div class="ayarlar-satir">
+          <span class="ayarlar-satir-etiket">Çizgiler:</span>
+
+          <div class="cizgi-secenekleri" role="radiogroup" aria-label="Arka plan çizgileri">
+            <!-- 1. Seçenek: Varsayılan yön -->
+            <button
+              type="button"
+              class="cizgi-daire cizgi-yon-1 secili"
+              data-cizgi="yon1"
+              onclick="cizgiSec('yon1')"
+              aria-label="Çizgi yönü 1"
+              title="Çizgi Yönü 1"
+            ></button>
+
+            <!-- 2. Seçenek: Ters yön -->
+            <button
+              type="button"
+              class="cizgi-daire cizgi-yon-2"
+              data-cizgi="yon2"
+              onclick="cizgiSec('yon2')"
+              aria-label="Çizgi yönü 2"
+              title="Çizgi Yönü 2"
+            ></button>
+
+            <!-- 3. Seçenek: Çizgileri kapat -->
+            <button
+              type="button"
+              class="cizgi-daire cizgi-kapali"
+              data-cizgi="kapali"
+              onclick="cizgiSec('kapali')"
+              aria-label="Çizgileri kapat"
+              title="Çizgileri Kapat"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      </div>
+       <button type="button" class="ayarlar-cikis-btn" id="ayarlarCikisBtn" onclick="cikisOnayAc()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span>Çıkış yap</span>
+      </button>
+    </div>
+  </div>
+    <!-- Çıkış Onay Penceresi -->
+  <div
+    class="cikis-onay-katmani"
+    id="cikisOnayKatmani"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="cikisOnayBaslik"
+    aria-hidden="true"
+    onclick="cikisOnayDisinaTiklandi(event)"
+  >
+    <div class="cikis-onay-kutu">
+      <div class="cikis-onay-ikon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      </div>
+
+      <h3 class="cikis-onay-baslik" id="cikisOnayBaslik">
+        Çıkış Yapmak İstiyor Musunuz?
+      </h3>
+
+      <p class="cikis-onay-aciklama">
+        Mevcut profiliniz sıfırlanacak ve Hoş Geldiniz ekranına yönlendirileceksiniz.
+      </p>
+
+      <div class="cikis-onay-butonlar">
+        <button
+          type="button"
+          class="cikis-onay-btn cikis-hayir-btn"
+          onclick="cikisOnayKapat()"
+        >
+          Hayır
+        </button>
+
+        <button
+          type="button"
+          class="cikis-onay-btn cikis-evet-btn"
+          onclick="cikisiOnayla()"
+        >
+          Evet
+        </button>
+      </div>
+    </div>
+  </div>
+<script>
+function seriSayfasinaGit() {
+  window.location.href = "pratik_seri.html";
+ }
+function gunlukSeriGuncelle() {
+  const seri = Number(localStorage.getItem("learnitSeri")) || 0;
+  const bugunYapildi = localStorage.getItem("learnitBugunPratikTamam") === "true";
+
+  const kart = document.getElementById("seriKart");
+  const sayiEl = document.getElementById("seriSayi");
+  const durumEl = document.getElementById("seriDurumMetin");
+  const aksiyonBtn = document.getElementById("seriAksiyonBtn");
+  const aksiyonMetin = document.getElementById("seriAksiyonMetin");
+  const atesGorsel = document.getElementById("seriAtesGorsel");
+  const kulGorsel = document.getElementById("seriKulGorsel");
+  const unlem = document.getElementById("seriUnlem");
+
+  const disPath = document.querySelector(".alev-dis");
+  const ortaPath = document.querySelector(".alev-orta");
+
+  sayiEl.textContent = seri;
+  kart.classList.remove("sifir-durum", "uyari-durum");
+
+  if (seri === 0) {
+    // 1. DURUM: Seri 0 -> Gri kart + Siyah Küller + "Serine Başla"
+    kart.classList.add("sifir-durum");
+    kulGorsel.classList.remove("gizli");
+    atesGorsel.classList.add("gizli");
+    unlem.classList.remove("aktif");
+    durumEl.textContent = "Günlük Seri!";
+    aksiyonMetin.textContent = "Serine Başla";
+    aksiyonBtn.classList.remove("gizli");
+  } else if (!bugunYapildi) {
+    // 2. DURUM: Seri var ama bugün yapılmadı -> Kırmızı kart + Kırmızı alev + Hareketli Ünlem
+    kart.classList.add("uyari-durum");
+    kulGorsel.classList.add("gizli");
+    atesGorsel.classList.remove("gizli");
+    unlem.classList.add("aktif");
+    if (disPath) disPath.setAttribute("fill", "url(#kirmiziDisGrad)");
+    if (ortaPath) ortaPath.setAttribute("fill", "url(#kirmiziOrtaGrad)");
+    durumEl.textContent = "Günlük Seri!";
+    aksiyonMetin.textContent = "Serini Devam Ettir";
+    aksiyonBtn.classList.remove("gizli");
+  } else {
+    // 3. DURUM: Bugün tamamlandı -> Sıcak turuncu cam kart + Parlak turuncu alev + Ünlem gizli
+    kulGorsel.classList.add("gizli");
+    atesGorsel.classList.remove("gizli");
+    unlem.classList.remove("aktif");
+    if (disPath) disPath.setAttribute("fill", "url(#disAlevGrad)");
+    if (ortaPath) ortaPath.setAttribute("fill", "url(#ortaAlevGrad)");
+    durumEl.textContent = "Günlük Seri!";
+    aksiyonBtn.classList.add("gizli");
+  }
+
+  // Haftalık gün daireleri (Seri sayısına göre son günleri yakar, 0 ise hepsi sönük kalır)
+  const daireler = document.querySelectorAll(".gun-daire");
+  const yanacakSayi = Math.min(seri, 7);
+  daireler.forEach((daire, index) => {
+    daire.classList.toggle("tamamlandi", index < yanacakSayi);
+  });
+  haftalikSeriKutlamasiKontrol(seri, daireler);
+}
+function konfetiYagdir() {
+  const katman = document.createElement("div");
+  katman.className = "konfeti-katmani";
+  katman.setAttribute("aria-hidden", "true");
+
+  const renkler = ["#f59e0b", "#fb7185", "#38bdf8", "#34d399", "#facc15", "#c084fc", "#ffffff"];
+  const parcaSayisi = 64;
+
+  for (let i = 0; i < parcaSayisi; i++) {
+    const solTaraf = i % 2 === 0;
+    const parca = document.createElement("span");
+    parca.className = "konfeti-parca";
+
+    const genislik = 7 + Math.random() * 7;
+    const yukseklik = 10 + Math.random() * 10;
+    const baslangicY = 14 + Math.random() * 34; // ekranın orta-üst hizası
+    const yon = solTaraf ? 1 : -1;
+
+    const ilkX = yon * (70 + Math.random() * 170);
+    const sonX = yon * (160 + Math.random() * 340);
+    const tepeY = -(60 + Math.random() * 130);
+    const donus1 = yon * (180 + Math.random() * 260);
+    const donus2 = donus1 + yon * (360 + Math.random() * 420);
+    const sure = 1750 + Math.random() * 1100;
+    const gecikme = Math.random() * 280;
+
+    parca.style.left = solTaraf ? "-12px" : "calc(100% + 12px)";
+    parca.style.top = `${baslangicY}vh`;
+    parca.style.width = `${genislik}px`;
+    parca.style.height = `${yukseklik}px`;
+    parca.style.background = renkler[i % renkler.length];
+    parca.style.setProperty("--ilk-x", `${ilkX}px`);
+    parca.style.setProperty("--son-x", `${sonX}px`);
+    parca.style.setProperty("--tepe-y", `${tepeY}px`);
+    parca.style.setProperty("--donus-1", `${donus1}deg`);
+    parca.style.setProperty("--donus-2", `${donus2}deg`);
+    parca.style.setProperty("--sure", `${sure}ms`);
+    parca.style.animationDelay = `${gecikme}ms`;
+
+    katman.appendChild(parca);
+  }
+
+  document.body.appendChild(katman);
+  setTimeout(() => katman.remove(), 3300);
+}
+
+function kutucuklariAnimasyonlaSifirla(daireler) {
+  daireler.forEach((daire, index) => {
+    setTimeout(() => {
+      daire.classList.add("sifirlaniyor");
+      setTimeout(() => {
+        daire.classList.remove("tamamlandi", "sifirlaniyor");
+      }, 450);
+    }, index * 75);
+  });
+}
+
+function haftalikSeriKutlamasiKontrol(seri, daireler) {
+  if (seri <= 0 || seri % 7 !== 0) return;
+
+  const haftaNo = seri / 7;
+  const sonKutlanan = Number(localStorage.getItem("learnitSonKutlananHafta")) || 0;
+  if (sonKutlanan >= haftaNo) return;
+
+  localStorage.setItem("learnitSonKutlananHafta", String(haftaNo));
+
+  const durumEl = document.getElementById("seriDurumMetin");
+  if (durumEl) durumEl.textContent = "7 Günlük Hafta Tamam!";
+
+  konfetiYagdir();
+
+  setTimeout(() => {
+    kutucuklariAnimasyonlaSifirla(daireler);
+    if (durumEl) durumEl.textContent = "Günlük Seri!";
+  }, 1150);
+}
+
+  function temaSec(temaAdi) {
+      const gecerliTemalar = ["aero", "yesil", "gunbatimi", "gece"];
+      const secilenTema = gecerliTemalar.includes(temaAdi) ? temaAdi : "aero";
+  }
+  function cikisOnayAc() {
+      const katman = document.getElementById("cikisOnayKatmani");
+      if (!katman) return;
+      katman.classList.add("acik");
+      katman.setAttribute("aria-hidden", "false");
+    }
+
+    function cikisOnayKapat() {
+      const katman = document.getElementById("cikisOnayKatmani");
+      if (!katman) return;
+      katman.classList.remove("acik");
+      katman.setAttribute("aria-hidden", "true");
+    }
+
+    function cikisOnayDisinaTiklandi(event) {
+      if (event.target.id === "cikisOnayKatmani") {
+        cikisOnayKapat();
+      }
+    }
+
+    function cikisiOnayla() {
+  try {
+    [
+      "learnitProfil",
+      "learnitSeri",
+      "learnitBugunPratikTamam",
+      "learnitTema",
+      "learnitCizgiler"
+    ].forEach((anahtar) => localStorage.removeItem(anahtar));
+  } catch (err) {
+    console.warn("Çıkış temizliği sırasında hata oluştu:", err);
+  }
+  window.location.replace("index.html");
+}
+
+    // Ayarlar içindeki Çıkış Yap butonuna tıklandığında onay penceresini aç
+    document.getElementById("ayarlarCikisBtn")?.addEventListener("click", cikisOnayAc);
+  function temaSec(temaAdi) {
+      const gecerliTemalar = ["aero", "yesil", "gunbatimi"];
+      const secilenTema = gecerliTemalar.includes(temaAdi) ? temaAdi : "aero";
+
+      document.querySelectorAll(".tema-daire").forEach((daire) => {
+        daire.classList.toggle("secili", daire.dataset.tema === secilenTema);
+      });
+
+      document.body.dataset.tema = secilenTema;
+
+      try {
+        localStorage.setItem("learnitTema", secilenTema);
+      } catch (err) {
+        console.warn("Tema kaydedilemedi:", err);
+      }
+    }
+
+    function kayitliTemayiYukle() {
+      let kayitliTema = "aero";
+      try {
+        kayitliTema = localStorage.getItem("learnitTema") || "aero";
+      } catch (err) {
+        kayitliTema = "aero";
+      }
+      temaSec(kayitliTema);
+    }
+    function cizgiSec(mod) {
+      const gecerliModlar = ["yon1", "yon2", "kapali"];
+      const secilenMod = gecerliModlar.includes(mod) ? mod : "yon1";
+
+      document.querySelectorAll(".cizgi-daire").forEach((daire) => {
+        daire.classList.toggle("secili", daire.dataset.cizgi === secilenMod);
+      });
+
+      document.body.dataset.cizgi = secilenMod;
+
+      try {
+        localStorage.setItem("learnitCizgiler", secilenMod);
+      } catch (err) {
+        console.warn("Çizgi ayarı kaydedilemedi:", err);
+      }
+    }
+
+    function kayitliCizgiyiYukle() {
+      let kayitliMod = "yon1";
+      try {
+        kayitliMod = localStorage.getItem("learnitCizgiler") || "yon1";
+      } catch (err) {
+        kayitliMod = "yon1";
+      }
+      cizgiSec(kayitliMod);
+    }
+  function temaSec(temaAdi) {
+  document.querySelectorAll(".tema-daire").forEach((daire) => {
+    daire.classList.toggle("secili", daire.dataset.tema === temaAdi);
+  });
+
+  document.body.dataset.tema = temaAdi;
+  try {
+    localStorage.setItem("learnitTema", temaAdi);
+  } catch (err) {
+    console.warn("Tema kaydedilemedi:", err);
+  }
+}
+
+function kayitliTemayiYukle() {
+  const kayitliTema = localStorage.getItem("learnitTema") || "aero";
+  temaSec(kayitliTema);
+}
+    function ayarlarAc() {
+      const katman = document.getElementById("ayarlarKatmani");
+      if (!katman) {
+        console.warn("ayarlarKatmani bulunamadı.");
+        return;
+      }
+      katman.classList.add("acik");
+      katman.setAttribute("aria-hidden", "false");
+    }
+    function cizgiSec(mod) {
+      const gecerliModlar = ["yon1", "yon2", "kapali"];
+      const secilenMod = gecerliModlar.includes(mod) ? mod : "yon1";
+
+      document.querySelectorAll(".cizgi-daire").forEach((daire) => {
+        daire.classList.toggle("secili", daire.dataset.cizgi === secilenMod);
+      });
+
+      document.body.dataset.cizgi = secilenMod;
+
+      try {
+        localStorage.setItem("learnitCizgiler", secilenMod);
+      } catch (err) {
+        console.warn("Çizgi ayarı kaydedilemedi:", err);
+      }
+    }
+
+    function kayitliCizgiyiYukle() {
+      let kayitliMod = "yon1";
+      try {
+        kayitliMod = localStorage.getItem("learnitCizgiler") || "yon1";
+      } catch (err) {
+        kayitliMod = "yon1";
+      }
+      cizgiSec(kayitliMod);
+    }
+    
+
+    function ayarlarKapat() {
+      const katman = document.getElementById("ayarlarKatmani");
+      if (!katman) return;
+      katman.classList.remove("acik");
+      katman.setAttribute("aria-hidden", "true");
+    }
+
+    function ayarlarDisinaTiklandi(event) {
+      if (event.target && event.target.id === "ayarlarKatmani") {
+        ayarlarKapat();
+      }
+    }
+
+    const seviyeSirasi = ["Baslangic", "Orta", "Ileri"];
+
+    const seviyeBilgileri = {
+      Baslangic: {
+        ad: "Başlangıç Seviyesi",
+        svg: `
+          <svg viewBox="0 0 48 48" fill="none" width="32" height="32">
+            <polygon points="24,6 42,24 24,42 6,24" fill="rgba(125,211,252,0.35)" stroke="#e0f2fe" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="24,14 34,24 24,34 14,24" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" />
+          </svg>
+        `
+      },
+      Orta: {
+        ad: "Orta Seviye", 
+        svg: `
+          <svg viewBox="0 0 48 48" fill="none" width="32" height="32">
+            <polygon points="24,4 41,14 41,34 24,44 7,34 7,14" fill="rgba(165,180,252,0.38)" stroke="#eef2ff" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="24,12 34,18 34,30 24,36 14,30 14,18" stroke="rgba(255,255,255,0.85)" stroke-width="1.5" />
+            <line x1="24" y1="4" x2="24" y2="44" stroke="rgba(255,255,255,0.5)" stroke-width="1.2" />
+          </svg>
+        `
+      },
+      Ileri: {
+        ad: "İleri Seviye",
+        svg: `
+          <svg viewBox="0 0 48 48" fill="none" width="32" height="32">
+            <polygon points="15,8 33,8 43,19 24,42 5,19" fill="rgba(233,213,255,0.42)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+            <polyline points="5,19 43,19" stroke="rgba(255,255,255,0.9)" stroke-width="1.6" />
+            <polyline points="15,8 19,19 24,42 29,19 33,8" stroke="rgba(255,255,255,0.9)" stroke-width="1.6" stroke-linejoin="round" />
+            <circle cx="38" cy="9" r="1.8" fill="#ffffff" />
+            <circle cx="10" cy="10" r="1.4" fill="#ffffff" />
+          </svg>
+        `
+      }
+    };
+
+    const gununSozleri = [
+      { ifade: "Keep going", anlam: "(Devam et)" },
+      { ifade: "Step by step", anlam: "(Adım adım)" },
+      { ifade: "Make progress", anlam: "(İlerleme kaydetmek)" },
+      { ifade: "Figure out", anlam: "(Çözmek, anlamak)" },
+      { ifade: "Look forward to", anlam: "(Dört gözle beklemek)" },
+      { ifade: "Break a habit", anlam: "(Bir alışkanlığı bırakmak)" },
+      { ifade: "Pay attention", anlam: "(Dikkat etmek)" },
+      { ifade: "Catch up", anlam: "(Yetişmek, telafi etmek)" },
+      { ifade: "On the other hand", anlam: "(Öte yandan)" },
+      { ifade: "Give it a shot", anlam: "(Bir şans vermek, denemek)" },
+      { ifade: "Keep in mind", anlam: "(Aklında bulundurmak)" },
+      { ifade: "Point out", anlam: "(Dikkat çekmek, belirtmek)" },
+      { ifade: "Run out of", anlam: "(Tüketmek, bitirmek)" },
+      { ifade: "Take advantage of", anlam: "(Faydalanmak, değerlendirmek)" },
+      { ifade: "Come up with", anlam: "(Bir fikir üretmek, bulmak)" },
+      { ifade: "Get used to", anlam: "(Alışmak)" },
+      { ifade: "In the long run", anlam: "(Uzun vadede)" },
+      { ifade: "Make sense", anlam: "(Mantıklı gelmek)" },
+      { ifade: "Put off", anlam: "(Ertelemek)" },
+      { ifade: "Stick to", anlam: "(Bağlı kalmak, sadık kalmak)" },
+      { ifade: "Take it easy", anlam: "(Rahatlamak, sakin olmak)" },
+      { ifade: "Up to you", anlam: "(Sana kalmış)" },
+      { ifade: "Work out", anlam: "(Çözmek, işe yaramak)" },
+      { ifade: "By the way", anlam: "(Bu arada)" },
+      { ifade: "Come across", anlam: "(Karşılaşmak, rastlamak)" },
+      { ifade: "Get along with", anlam: "(İyi geçinmek)" },
+      { ifade: "In charge of", anlam: "(Sorumlu olmak)" },
+      { ifade: "Look after", anlam: "(Bakmak, ilgilenmek)" },
+      { ifade: "Make up your mind", anlam: "(Karar vermek)" },
+      { ifade: "On the same page", anlam: "(Aynı fikirde olmak)" },
+      { ifade: "Determination", anlam: "(Kararlılık)" }
+    ];
+
+    function gununSozunuYukle() {
+      const simdi = new Date();
+      const gunBaslangic = new Date(simdi.getFullYear(), 0, 0);
+      const gunFarki = simdi - gunBaslangic;
+      const yilinGunu = Math.floor(gunFarki / (1000 * 60 * 60 * 24));
+      const indeks = (simdi.getFullYear() * 366 + yilinGunu) % gununSozleri.length;
+      const secilen = gununSozleri[indeks];
+
+      document.getElementById("gununSozuIfade").textContent = secilen.ifade;
+      document.getElementById("gununSozuAnlam").textContent = secilen.anlam;
+    }
+
+    let aktifProfil = null;
+    let geciciSeviye = "Orta";
+    let geciciFoto = "";
+
+    const varsayilanAvatarSvg = `
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z" />
+      </svg>
+    `;
+
+    function avatarIceriginiUygula(hedefKutu, fotoVerisi, ikonBoyutu = 36) {
+      if (fotoVerisi) {
+        hedefKutu.innerHTML = `<img src="${fotoVerisi}" alt="Profil Fotoğrafı" />`;
+      } else {
+        hedefKutu.innerHTML = varsayilanAvatarSvg.replace('width="36" height="36"', `width="${ikonBoyutu}" height="${ikonBoyutu}"`);
+      }
+    }
+
+    function profilKartiniGuncelle(veri) {
+      const seviye = seviyeBilgileri[veri.seviye] || { ad: veri.seviye || "-", svg: "" };
+      document.getElementById("profilIsim").textContent = veri.isim || "-";
+      document.getElementById("profilCinsiyet").textContent = veri.cinsiyet || "-";
+      document.getElementById("profilSeviyeSekil").innerHTML = seviye.svg;
+      document.getElementById("profilSeviyeAd").textContent = seviye.ad;
+
+      const anaMenuAvatar = document.getElementById("anaMenuAvatar");
+      avatarIceriginiUygula(anaMenuAvatar, veri.foto || "", 36);
+    }
+
+    function duzenleSeviyeGorunumunuGuncelle(seviyeAnahtari) {
+      const bilgi = seviyeBilgileri[seviyeAnahtari] || seviyeBilgileri.Orta;
+      document.getElementById("duzenleSeviyeIkon").innerHTML = bilgi.svg;
+      document.getElementById("duzenleSeviyeIsim").textContent = bilgi.ad;
+    }
+
+    function duzenleFotoGorunumunuGuncelle(fotoVerisi) {
+      const daire = document.getElementById("duzenleFotoDaire");
+      const rozet = `
+        <span class="duzenle-foto-rozet" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+        </span>
+      `;
+
+      if (fotoVerisi) {
+        daire.innerHTML = `<img src="${fotoVerisi}" alt="Profil Fotoğrafı" />${rozet}`;
+      } else {
+        daire.innerHTML = `
+          <svg width="58" height="58" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z" />
+          </svg>
+          ${rozet}
+        `;
+      }
+    }
+
+    function profilDuzenleAc() {
+      if (!aktifProfil) return;
+
+      geciciSeviye = seviyeBilgileri[aktifProfil.seviye] ? aktifProfil.seviye : "Orta";
+      geciciFoto = aktifProfil.foto || "";
+
+      document.getElementById("duzenleKullaniciAdi").value = aktifProfil.isim || "";
+      document.getElementById("duzenleHakkimda").value =
+        aktifProfil.hakkimda !== undefined ? aktifProfil.hakkimda : (aktifProfil.cinsiyet || "");
+      document.getElementById("duzenleDurum").value = aktifProfil.durum || "";
+      document.getElementById("duzenleKonum").value = aktifProfil.konum || "";
+
+      duzenleFotoGorunumunuGuncelle(geciciFoto);
+      duzenleSeviyeGorunumunuGuncelle(geciciSeviye);
+
+      const katman = document.getElementById("profilDuzenleKatmani");
+      katman.classList.add("acik");
+      katman.setAttribute("aria-hidden", "false");
+    }
+
+    function profilDuzenleKapat() {
+      const katman = document.getElementById("profilDuzenleKatmani");
+      katman.classList.remove("acik");
+      katman.setAttribute("aria-hidden", "true");
+    }
+
+    function katmanDisinaTiklandi(event) {
+      if (event.target.id === "profilDuzenleKatmani") {
+        profilDuzenleKapat();
+      }
+    }
+
+    function seviyeDegistir() {
+      const mevcutIndex = seviyeSirasi.indexOf(geciciSeviye);
+      const sonrakiIndex = (mevcutIndex + 1) % seviyeSirasi.length;
+      geciciSeviye = seviyeSirasi[sonrakiIndex];
+      duzenleSeviyeGorunumunuGuncelle(geciciSeviye);
+    }
+
+    function gorseliBoyutlandir(dataUrl, maxBoyut = 240, kalite = 0.82) {
+      return new Promise((resolve) => {
+        const gorsel = new Image();
+        gorsel.onload = () => {
+          let genislik = gorsel.width;
+          let yukseklik = gorsel.height;
+
+          if (genislik > maxBoyut || yukseklik > maxBoyut) {
+            if (genislik > yukseklik) {
+              yukseklik = Math.round((yukseklik * maxBoyut) / genislik);
+              genislik = maxBoyut;
+            } else {
+              genislik = Math.round((genislik * maxBoyut) / yukseklik);
+              yukseklik = maxBoyut;
+            }
+          }
+
+          const tuval = document.createElement("canvas");
+          tuval.width = genislik;
+          tuval.height = yukseklik;
+
+          const baglam = tuval.getContext("2d");
+          baglam.drawImage(gorsel, 0, 0, genislik, yukseklik);
+          resolve(tuval.toDataURL("image/jpeg", kalite));
+        };
+        gorsel.src = dataUrl;
+      });
+    }
+
+    function profilFotoSecildi(event) {
+      const girdi = event.target;
+      const dosya = girdi.files && girdi.files[0];
+      if (!dosya) return;
+
+      const okuyucu = new FileReader();
+      okuyucu.onload = async () => {
+        try {
+          geciciFoto = await gorseliBoyutlandir(okuyucu.result, 240, 0.82);
+          duzenleFotoGorunumunuGuncelle(geciciFoto);
+        } catch (err) {
+          console.error("Görsel işlenemedi:", err);
+        } finally {
+          girdi.value = "";
+        }
+      };
+      okuyucu.readAsDataURL(dosya);
+    }
+
+    function profilFotoKaldir() {
+      geciciFoto = "";
+      document.getElementById("profilFotoDosya").value = "";
+      duzenleFotoGorunumunuGuncelle("");
+    }
+
+    function profilDegisiklikleriniKaydet(event) {
+      event.preventDefault();
+      if (!aktifProfil) return;
+
+      const yeniIsim = document.getElementById("duzenleKullaniciAdi").value.trim();
+      if (yeniIsim.length < 4 || yeniIsim.length > 12) return;
+
+      const guncelProfil = {
+        ...aktifProfil,
+        isim: yeniIsim,
+        seviye: geciciSeviye,
+        foto: geciciFoto,
+        hakkimda: document.getElementById("duzenleHakkimda").value.trim(),
+        durum: document.getElementById("duzenleDurum").value.trim(),
+        konum: document.getElementById("duzenleKonum").value.trim()
+      };
+
+      try {
+        localStorage.setItem("learnitProfil", JSON.stringify(guncelProfil));
+      } catch (err) {
+        console.error("Profil kaydedilemedi:", err);
+      }
+
+      aktifProfil = guncelProfil;
+      profilKartiniGuncelle(guncelProfil);
+      profilDuzenleKapat();
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        profilDuzenleKapat();
+        ayarlarKapat();
+      }
+    });
+      window.addEventListener("DOMContentLoaded", async () => {
+      gununSozunuYukle();
+      kayitliTemayiYukle();
+      kayitliCizgiyiYukle();
+      gunlukSeriGuncelle();
+
+      document.getElementById("gununPratigiKart")?.addEventListener("click", gununPratigineGit);
+
+      const kayitliHam = localStorage.getItem("learnitProfil");
+      if (!kayitliHam) {
+        window.location.replace("index.html");
+        return;
+      }
+
+      try {
+        const veri = JSON.parse(kayitliHam);
+        if (!veri || !veri.tamamlandi) {
+          window.location.replace("index.html");
+          return;
+        }
+
+        if (veri.foto && veri.foto.length > 120000) {
+          veri.foto = await gorseliBoyutlandir(veri.foto, 240, 0.82);
+          try {
+            localStorage.setItem("learnitProfil", JSON.stringify(veri));
+          } catch (e) {
+            console.warn("Küçültülmüş foto kaydedilemedi:", e);
+          }
+        }
+
+        aktifProfil = veri;
+        profilKartiniGuncelle(veri);
+      } catch (err) {
+        console.error("Profil verisi okunamadı:", err);
+        window.location.replace("index.html");
+      }
+     function gununPratigineGit() {
+  window.location.href = "gunun_pratigi.html";
+}
+          });   
+document.getElementById("gununPratigiKart")?.addEventListener("click", () => {
+  window.location.href = "gunun_pratigi.html";
+});
+function okumaKartiniHizala() {
+  const okumaKart = document.getElementById("okumaPratigiKart");
+  const pratikKart =
+    document.getElementById("gununPratikKart") ||
+    document.querySelector(".gunun-pratigi-kart") ||
+    document.querySelector(".gunun-pratik-kart");
+
+  if (!okumaKart || !pratikKart) return;
+  if (window.innerWidth <= 820) return;
+
+  const r = pratikKart.getBoundingClientRect();
+  if (r.width <= 0) return;
+
+  const okumaYukseklik = okumaKart.getBoundingClientRect().height || 220;
+  const bosluk = 26;
+  const hedefUst = Math.max(16, Math.round(r.top - okumaYukseklik - bosluk));
+
+  okumaKart.style.setProperty("--pratik-sol", `${Math.round(r.left)}px`);
+  okumaKart.style.setProperty("--pratik-sag", "auto");
+  okumaKart.style.setProperty("--pratik-genislik", `${Math.round(r.width)}px`);
+  okumaKart.style.setProperty("--okuma-ust", `${hedefUst}px`);
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  okumaKartiniHizala();
+  requestAnimationFrame(okumaKartiniHizala);
+  setTimeout(okumaKartiniHizala, 120);
+});
+window.addEventListener("resize", okumaKartiniHizala);
+window.addEventListener("pageshow", okumaKartiniHizala);
+function okumaBugunTarihiYerel() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function aktifHesapAnahtari() {
+  const anahtarlar = [
+    "LearnitProfil",
+    "learnitProfil",
+    "LearnitAktifKullanici",
+    "learnitAktifKullanici",
+    "LearnitKullanici",
+    "learnitKullanici",
+    "LearnitHesap",
+    "learnitHesap",
+    "aktifKullanici"
+  ];
+
+  for (const k of anahtarlar) {
+    try {
+      const ham = localStorage.getItem(k);
+      if (!ham) continue;
+
+      if (!ham.trim().startsWith("{")) {
+        const temiz = ham.trim().toLowerCase();
+        if (temiz && temiz !== "guest" && temiz !== "null") return temiz;
+        continue;
+      }
+
+      const p = JSON.parse(ham);
+      const aday =
+        p?.uid ||
+        p?.id ||
+        p?.email ||
+        p?.eposta ||
+        p?.mail ||
+        p?.kullaniciAdi ||
+        p?.username ||
+        p?.user ||
+        p?.hesapAdi ||
+        p?.ad ||
+        p?.isim;
+
+      if (aday) return String(aday).trim().toLowerCase();
+    } catch {}
+  }
+
+  return "misafir";
+}
+
+function okumaKartDurumunuSenkronla() {
+  const kart = document.getElementById("okumaPratigiKart");
+  if (!kart) return;
+
+  const bugun = okumaBugunTarihiYerel();
+  const hesapKey = aktifHesapAnahtari();
+
+  kart.classList.remove("tamamlandi", "kilitli");
+  kart.setAttribute("aria-disabled", "false");
+  kart.setAttribute("tabindex", "0");
+  kart.querySelector(".okuma-tik-rozet")?.remove();
+  kart.querySelector(".okuma-durum-satir")?.remove();
+
+  let tamam = false;
+  try {
+    const ham =
+      localStorage.getItem(`LearnitOkumaTamam_${hesapKey}`) ||
+      localStorage.getItem(`learnitOkumaTamam_${hesapKey}`);
+    if (ham) {
+      const parsed = JSON.parse(ham);
+      tamam = parsed?.tarih === bugun;
+    }
+  } catch {}
+
+  if (!tamam) {
+    if (kart.dataset.oncekiOnclick && !kart.getAttribute("onclick")) {
+      kart.setAttribute("onclick", kart.dataset.oncekiOnclick);
+    }
+    return;
+  }
+
+  kart.classList.add("tamamlandi", "kilitli");
+  kart.setAttribute("aria-disabled", "true");
+  kart.setAttribute("tabindex", "-1");
+
+  if (!kart.dataset.oncekiOnclick && kart.getAttribute("onclick")) {
+    kart.dataset.oncekiOnclick = kart.getAttribute("onclick");
+  }
+  kart.removeAttribute("onclick");
+
+  const rozet = document.createElement("span");
+  rozet.className = "okuma-tik-rozet";
+  rozet.setAttribute("aria-hidden", "true");
+  rozet.innerHTML = `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  `;
+  kart.appendChild(rozet);
+
+  const durumSatir = document.createElement("div");
+  durumSatir.className = "okuma-durum-satir";
+  durumSatir.textContent = "Metinlere Git → (Bugün Tamamlandı)";
+  kart.appendChild(durumSatir);
+}
+
+document.addEventListener("DOMContentLoaded", okumaKartDurumunuSenkronla);
+window.addEventListener("pageshow", okumaKartDurumunuSenkronla);
+document.getElementById("okumaPratigiKart")?.addEventListener("click", (e) => {
+  const kart = e.currentTarget;
+  if (kart.classList.contains("kilitli") || kart.getAttribute("aria-disabled") === "true") {
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  window.location.href = "okuma_pratigi.html";
+});
+  </script>
+</body>
+</html>

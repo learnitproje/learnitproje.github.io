@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Günün Pratiği - Boşluk Doldurma</title>
+  <link rel="icon" type="image/png" href="img/image.png" />
+
+  <script>
+    (function temaVeCizgiSenkronla() {
+      const TEMALAR = {
+        aero: "linear-gradient(135deg, #acccf5 0%, #3b82f6 55%, #8f46cf 100%)",
+        yesil: "linear-gradient(135deg, #98e4b4 10%, #34bb66 45%, #0c5e2a 100%)",
+        gunbatimi: "linear-gradient(135deg, #fde047 0%, #f97316 55%, #dc2626 100%)",
+        gece: "linear-gradient(140deg, #b6a6e2 0%, #7549db 50%, #741fa5 100%)"
+      };
+
+      const PROFIL_ANAHTARLARI = [
+        "learnitProfil",
+        "learnitAktifKullanici",
+        "learnitKullanici",
+        "learnitHesap",
+        "aktifKullanici"
+      ];
+
+      let profil = null;
+      for (const anahtar of PROFIL_ANAHTARLARI) {
+        try {
+          const ham = localStorage.getItem(anahtar);
+          if (!ham) continue;
+          const parsed = JSON.parse(ham);
+          if (parsed && typeof parsed === "object") {
+            profil = parsed;
+            break;
+          }
+        } catch {}
+      }
+
+      let tema = "aero";
+      let cizgiler = "yon1";
+
+      try {
+        tema = localStorage.getItem("learnitTema") || profil?.tema || "aero";
+        cizgiler =
+          localStorage.getItem("learnitCizgiler") ||
+          localStorage.getItem("learnitCizgi") ||
+          profil?.cizgiler ||
+          profil?.cizgi ||
+          "yon1";
+      } catch {}
+
+      if (!TEMALAR[tema]) tema = "aero";
+
+      document.documentElement.dataset.tema = tema;
+      document.documentElement.dataset.cizgi = cizgiler;
+      document.documentElement.dataset.cizgiler = cizgiler;
+      document.documentElement.style.setProperty("--aktif-tema-gradyan", TEMALAR[tema]);
+
+      function bodyVeCizgileriUygula() {
+        if (!document.body) return;
+        document.body.dataset.tema = tema;
+        document.body.dataset.cizgi = cizgiler;
+        document.body.dataset.cizgiler = cizgiler;
+
+        const cizgiEl = document.querySelector(".arka-plan-cizgiler");
+        if (cizgiEl) {
+          cizgiEl.dataset.tema = tema;
+          cizgiEl.dataset.cizgi = cizgiler;
+          cizgiEl.dataset.cizgiler = cizgiler;
+          cizgiEl.classList.remove("yon1", "yon2", "kapali", "yok");
+          cizgiEl.classList.add(cizgiler);
+          cizgiEl.style.display = (cizgiler === "yok" || cizgiler === "kapali") ? "none" : "";
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bodyVeCizgileriUygula);
+      } else {
+        bodyVeCizgileriUygula();
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "learnitTema" || e.key === "learnitCizgiler" || e.key === "learnitCizgi") {
+          temaVeCizgiSenkronla();
+        }
+      });
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/arkaplan.css" />
+  <link rel="stylesheet" href="css/bosluk_doldurma.css" />
+</head>
+<body>
+  <div class="arka-plan-cizgiler" aria-hidden="true"></div>
+
+  <header class="ust-bar">
+    <button type="button" class="geri-don-btn" onclick="window.location.href='gunun_pratigi.html'">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Geri Dön</span>
+    </button>
+
+    <div class="seviye-rozet" id="seviyeRozet">
+      <svg class="seviye-sembol-svg" id="seviyeSembol" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <polygon points="18,3 33,18 18,33 3,18" stroke="currentColor" stroke-width="2.2" fill="currentColor" fill-opacity="0.18" />
+        <polygon points="18,9.5 26.5,18 18,26.5 9.5,18" stroke="currentColor" stroke-width="1.8" fill="none" />
+        <polygon points="18,14 22,18 18,22 14,18" fill="currentColor" fill-opacity="0.65" />
+      </svg>
+      <span class="seviye-metin" id="seviyeMetin">Başlangıç Seviyesi</span>
+    </div>
+  </header>
+
+  <main class="bosluk-kapsayici">
+    <h1 class="sayfa-baslik">Günün Pratiği - Boşluk Doldurma</h1>
+
+    <section class="bosluk-kart" id="boslukKart" aria-live="polite">
+      <div class="kart-ust-satir">
+        <div class="etiket-grubu">
+          <span class="konu-etiket" id="konuEtiket">Dil Bilgisi &amp; Kelime</span>
+          <span class="tur-etiket" id="turEtiket">Yazılı Tamamlama</span>
+        </div>
+        <span class="sayac-etiket" id="sayacEtiket">Soru 1 / 10</span>
+      </div>
+
+      <div class="ilerleme-yol" aria-hidden="true">
+        <div class="ilerleme-dolgu" id="ilerlemeDolgu"></div>
+      </div>
+
+      <div class="soru-alani" id="soruAlani">
+        <p class="soru-yonerge">Cümledeki boşluğa uygun İngilizce kelimeyi veya ifadeyi yaz:</p>
+
+        <div class="cumle-kutu">
+          <p class="cumle-metin" id="cumleMetin">...</p>
+          <p class="cumle-ceviri" id="cumleCeviri"></p>
+        </div>
+
+        <div class="secenek-chips-baslik">Hızlı Seçim (İsteğe Bağlı)</div>
+        <div class="secenek-chips" id="secenekChips" aria-label="Önerilen kelimeler"></div>
+
+        <label class="girdi-etiket" for="boslukGirdi">Boşluğa Gelecek İfade</label>
+        <input
+          type="text"
+          id="boslukGirdi"
+          class="bosluk-girdi"
+          placeholder="Kelimeyi buraya yaz veya yukarıdan seç..."
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+
+        <div class="geri-bildirim" id="geriBildirim" role="status"></div>
+
+        <div class="buton-satiri">
+          <button type="button" class="btn-ikincil" id="atlaBtn" onclick="soruyuAtla()">
+            Atla
+          </button>
+          <button type="button" class="btn-birincil" id="kontrolBtn" onclick="cevabiKontrolEt()">
+            Kontrol Et
+          </button>
+        </div>
+      </div>
+
+      <div class="ozet-alani" id="ozetAlani" hidden>
+        <div class="ozet-rozet-ust">Günlük Görev Kaydedildi</div>
+        <h2 class="ozet-baslik">Test Tamamlandı!</h2>
+        <p class="ozet-alt" id="ozetAlt">Boşluk doldurma setini tamamladın. Bugünkü ilerlemen menüye işlendi.</p>
+
+        <div class="ozet-istatistikler">
+          <div class="stat-kutu dogru">
+            <span class="stat-sayi" id="dogruSayisi">0</span>
+            <span class="stat-ad">Doğru</span>
+          </div>
+          <div class="stat-kutu yanlis">
+            <span class="stat-sayi" id="yanlisSayisi">0</span>
+            <span class="stat-ad">Yanlış</span>
+          </div>
+          <div class="stat-kutu atlanan">
+            <span class="stat-sayi" id="atlananSayisi">0</span>
+            <span class="stat-ad">Atlanan</span>
+          </div>
+        </div>
+
+        <div class="ozet-basari-cubugu" aria-hidden="true">
+          <div class="ozet-basari-dolgu" id="ozetBasariDolgu"></div>
+        </div>
+        <p class="ozet-yuzde" id="ozetYuzde">Başarı Oranı: %0</p>
+
+        <div class="ozet-liste" id="ozetListe"></div>
+
+        <div class="buton-satiri ozet-butonlar">
+          <button type="button" class="btn-birincil" onclick="window.location.href='gunun_pratigi.html'">
+            Alıştırmalara Dön
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="sorular.js"></script>
+  <script src="gunluk_pratik_durum.js"></script>
+  <script src="bosluk_sorulari.js"></script>
+  <script>
+    const SEVIYE_BILGI = {
+      Baslangic: { ad: "Başlangıç Seviyesi", ton: "#e0f2fe" },
+      Orta: { ad: "Orta Seviye", ton: "#fef08a" },
+      Ileri: { ad: "İleri Seviye", ton: "#e9d5ff" }
+    };
+
+    const BOSLUK_HAVUZU = {
+      Baslangic: [
+        {
+          konu: "Simple Present",
+          once: "She ",
+          sonra: " coffee every morning before school.",
+          ceviri: "Okuldan önce her sabah kahve içer.",
+          cevaplar: ["drinks"],
+          secenekler: ["drinks", "drink", "drinking", "drank"]
+        },
+        {
+          konu: "Prepositions",
+          once: "Our English class starts ",
+          sonra: " nine o'clock.",
+          ceviri: "İngilizce dersimiz saat dokuzda başlıyor.",
+          cevaplar: ["at"],
+          secenekler: ["at", "in", "on", "to"]
+        },
+        {
+          konu: "Pronouns",
+          once: "This is my notebook, and that one is ",
+          sonra: ".",
+          ceviri: "Bu benim defterim, şu da seninki.",
+          cevaplar: ["yours"],
+          secenekler: ["yours", "your", "you", "mine"]
+        },
+        {
+          konu: "Daily Routines",
+          once: "We usually ",
+          sonra: " our homework in the library.",
+          ceviri: "Ödevlerimizi genellikle kütüphanede yaparız.",
+          cevaplar: ["do"],
+          secenekler: ["do", "make", "does", "did"]
+        },
+        {
+          konu: "Articles",
+          once: "Can you pass me ",
+          sonra: " apple on the table?",
+          ceviri: "Masadaki elmayı bana uzatabilir misin?",
+          cevaplar: ["the"],
+          secenekler: ["the", "a", "an", "some"]
+        },
+        {
+          konu: "Frequency",
+          once: "I am ",
+          sonra: " late for the bus; I leave early.",
+          ceviri: "Otobüse nadiren geç kalırım; erken çıkarım.",
+          cevaplar: ["rarely", "seldom"],
+          secenekler: ["rarely", "always", "often", "already"]
+        },
+        {
+          konu: "Questions",
+          once: "Where ",
+          sonra: " your best friend live?",
+          ceviri: "En iyi arkadaşın nerede yaşıyor?",
+          cevaplar: ["does"],
+          secenekler: ["does", "do", "is", "are"]
+        },
+        {
+          konu: "Adjectives",
+          once: "The weather is ",
+          sonra: " today, so let's go for a walk.",
+          ceviri: "Bugün hava güneşli, hadi yürüyüşe çıkalım.",
+          cevaplar: ["sunny"],
+          secenekler: ["sunny", "rainy", "cold", "cloudy"]
+        },
+        {
+          konu: "Past Simple",
+          once: "They ",
+          sonra: " a great movie last night.",
+          ceviri: "Dün gece harika bir film izlediler.",
+          cevaplar: ["watched"],
+          secenekler: ["watched", "watch", "watching", "watches"]
+        },
+        {
+          konu: "Possessives",
+          once: "The students forgot ",
+          sonra: " umbrellas at home.",
+          ceviri: "Öğrenciler şemsiyelerini evde unuttular.",
+          cevaplar: ["their"],
+          secenekler: ["their", "them", "they", "theirs"]
+        },
+        {
+          konu: "Modals",
+          once: "You ",
+          sonra: " wear a helmet when riding a bike.",
+          ceviri: "Bisiklet sürerken kask takmalısın.",
+          cevaplar: ["must", "should"],
+          secenekler: ["must", "can", "may", "might"]
+        },
+        {
+          konu: "Vocabulary",
+          once: "Please open your ",
+          sonra: " to page forty-two.",
+          ceviri: "Lütfen kitabını kırk ikinci sayfaya aç.",
+          cevaplar: ["book", "textbook"],
+          secenekler: ["book", "window", "bag", "chair"]
+        }
+      ],
+      Orta: [
+        {
+          konu: "Present Perfect",
+          once: "I have ",
+          sonra: " finished my science project.",
+          ceviri: "Fen projemi çoktan bitirdim.",
+          cevaplar: ["already"],
+          secenekler: ["already", "yet", "ago", "since"]
+        },
+        {
+          konu: "Conditionals",
+          once: "If it rains tomorrow, we ",
+          sonra: " stay indoors.",
+          ceviri: "Yarın yağmur yağarsa içeride kalacağız.",
+          cevaplar: ["will"],
+          secenekler: ["will", "would", "did", "have"]
+        },
+        {
+          konu: "Connectors",
+          once: "She studied hard; ",
+          sonra: ", she passed the exam with a high score.",
+          ceviri: "Çok çalıştı; bu nedenle sınavı yüksek puanla geçti.",
+          cevaplar: ["therefore", "consequently"],
+          secenekler: ["therefore", "although", "unless", "whereas"]
+        },
+        {
+          konu: "Phrasal Verbs",
+          once: "We need to ",
+          sonra: " the meeting until Friday.",
+          ceviri: "Toplantıyı Cuma gününe ertelememiz gerekiyor.",
+          cevaplar: ["put off"],
+          secenekler: ["put off", "look after", "give up", "turn on"]
+        },
+        {
+          konu: "Passive Voice",
+          once: "This bridge ",
+          sonra: " built in 1998.",
+          ceviri: "Bu köprü 1998 yılında inşa edildi.",
+          cevaplar: ["was"],
+          secenekler: ["was", "is", "has", "were"]
+        },
+        {
+          konu: "Comparatives",
+          once: "This task is much ",
+          sonra: " than the previous one.",
+          ceviri: "Bu görev öncekine göre çok daha zorlu.",
+          cevaplar: ["more challenging", "harder"],
+          secenekler: ["more challenging", "most challenging", "hard", "as hard"]
+        },
+        {
+          konu: "Time Clauses",
+          once: "Call me as soon as you ",
+          sonra: " home.",
+          ceviri: "Eve varır varmaz beni ara.",
+          cevaplar: ["arrive", "get"],
+          secenekler: ["arrive", "arrived", "will arrive", "arriving"]
+        },
+        {
+          konu: "Vocabulary",
+          once: "Recycling helps reduce ",
+          sonra: " in big cities.",
+          ceviri: "Geri dönüşüm büyük şehirlerdeki atığı azaltmaya yardımcı olur.",
+          cevaplar: ["waste", "pollution"],
+          secenekler: ["waste", "profit", "energy", "silence"]
+        },
+        {
+          konu: "Gerunds",
+          once: "He avoids ",
+          sonra: " junk food during weekdays.",
+          ceviri: "Hafta içi abur cubur yemekten kaçınır.",
+          cevaplar: ["eating"],
+          secenekler: ["eating", "eat", "to eat", "eaten"]
+        },
+        {
+          konu: "Quantifiers",
+          once: "There aren't ",
+          sonra: " seats left in the front row.",
+          ceviri: "Ön sırada yeterli koltuk kalmadı.",
+          cevaplar: ["enough"],
+          secenekler: ["enough", "much", "little", "too much"]
+        }
+      ],
+      Ileri: [
+        {
+          konu: "Subjunctive / Inversion",
+          once: "Not only ",
+          sonra: " the deadline, but she also improved the design.",
+          ceviri: "Sadece teslim tarihine uymakla kalmadı, tasarımı da geliştirdi.",
+          cevaplar: ["did she meet"],
+          secenekler: ["did she meet", "she met", "she did meet", "had she met"]
+        },
+        {
+          konu: "Third Conditional",
+          once: "Had they checked the data earlier, they ",
+          sonra: " avoided the delay.",
+          ceviri: "Verileri daha erken kontrol etselerdi gecikmeden kaçınabilirlerdi.",
+          cevaplar: ["could have", "would have"],
+          secenekler: ["could have", "will have", "can have", "must"]
+        },
+        {
+          konu: "Academic Vocabulary",
+          once: "The report provides a ",
+          sonra: " overview of renewable energy trends.",
+          ceviri: "Rapor, yenilenebilir enerji eğilimlerine kapsamlı bir genel bakış sunar.",
+          cevaplar: ["comprehensive"],
+          secenekler: ["comprehensive", "ambiguous", "negligible", "superficial"]
+        },
+        {
+          konu: "Collocations",
+          once: "Researchers must ",
+          sonra: " their claims with reliable evidence.",
+          ceviri: "Araştırmacılar iddialarını güvenilir kanıtlarla desteklemelidir.",
+          cevaplar: ["substantiate", "back up"],
+          secenekler: ["substantiate", "fabricate", "dismiss", "hesitate"]
+        },
+        {
+          konu: "Concessions",
+          once: "Notwithstanding the initial setbacks, the team ",
+          sonra: " its objectives.",
+          ceviri: "İlk aksaklıklara rağmen ekip hedeflerine ulaştı.",
+          cevaplar: ["achieved", "accomplished"],
+          secenekler: ["achieved", "abandoned", "postponed", "undermined"]
+        },
+        {
+          konu: "Participle Clauses",
+          once: "Having ",
+          sonra: " the instructions carefully, she began the experiment.",
+          ceviri: "Yönergeleri dikkatle inceledikten sonra deneye başladı.",
+          cevaplar: ["reviewed", "read"],
+          secenekler: ["reviewed", "review", "reviewing", "reviews"]
+        },
+        {
+          konu: "Nuance & Register",
+          once: "The policy aims to ",
+          sonra: " disparities in digital access.",
+          ceviri: "Politika, dijital erişimdeki eşitsizlikleri azaltmayı amaçlıyor.",
+          cevaplar: ["mitigate", "alleviate"],
+          secenekler: ["mitigate", "aggravate", "amplify", "perpetuate"]
+        },
+        {
+          konu: "Prepositional Phrases",
+          once: "The decision was made ",
+          sonra: " of budget constraints.",
+          ceviri: "Karar, bütçe kısıtlamaları ışığında alındı.",
+          cevaplar: ["in light"],
+          secenekler: ["in light", "in spite", "on behalf", "by means"]
+        },
+        {
+          konu: "Academic Verbs",
+          once: "We should not ",
+          sonra: " correlation with causation.",
+          ceviri: "Korelasyonu nedensellikle karıştırmamalıyız.",
+          cevaplar: ["conflate", "confuse"],
+          secenekler: ["conflate", "corroborate", "validate", "stipulate"]
+        },
+        {
+          konu: "Reporting Structures",
+          once: "The committee is ",
+          sonra: " to publish the final framework next month.",
+          ceviri: "Komitenin gelecek ay nihai çerçeveyi yayımlaması bekleniyor.",
+          cevaplar: ["expected", "scheduled"],
+          secenekler: ["expected", "suspected", "doubted", "reluctant"]
+        }
+      ]
+    };
+
+    let aktifSeviye = "Baslangic";
+    let sorular = [];
+    let mevcutIndex = 0;
+    let cevaplandi = false;
+    let kayitlar = [];
+
+    function seviyeNormalizeEt(ham) {
+      if (!ham) return "Baslangic";
+      const s = String(ham)
+        .toLowerCase()
+        .replace(/ı/g, "i")
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ş/g, "s")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c")
+        .trim();
+      if (s.includes("ileri") || s.includes("advanced")) return "Ileri";
+      if (s.includes("orta") || s.includes("intermediate")) return "Orta";
+      return "Baslangic";
+    }
+
+    function profiliAl() {
+      const anahtarlar = [
+        "learnitProfil",
+        "learnitAktifKullanici",
+        "learnitKullanici",
+        "learnitHesap",
+        "aktifKullanici"
+      ];
+      for (const k of anahtarlar) {
+        try {
+          const ham = localStorage.getItem(k);
+          if (!ham) continue;
+          const parsed = JSON.parse(ham);
+          if (parsed && typeof parsed === "object") return parsed;
+        } catch {}
+      }
+      return null;
+    }
+
+    function seviyeYukle() {
+      const profil = profiliAl();
+      const ham =
+        profil?.seviye ??
+        profil?.level ??
+        profil?.seviyeAdi ??
+        localStorage.getItem("learnitSeviye");
+      aktifSeviye = seviyeNormalizeEt(ham);
+
+      const bilgi = SEVIYE_BILGI[aktifSeviye] || SEVIYE_BILGI.Baslangic;
+      document.getElementById("seviyeMetin").textContent = bilgi.ad;
+      const sembol = document.getElementById("seviyeSembol");
+      sembol.dataset.seviye = aktifSeviye;
+      sembol.style.color = bilgi.ton;
+    }
+
+    function karistir(dizi) {
+      const kopya = [...dizi];
+      for (let i = kopya.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [kopya[i], kopya[j]] = [kopya[j], kopya[i]];
+      }
+      return kopya;
+    }
+
+    function metinTemizle(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[.,!?;:'"()]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function havuzdanSorulariAl(seviye) {
+      const liste = [];
+      const seen = new Set();
+
+      const ekle = (item) => {
+        if (!item) return;
+        const once = String(item.once ?? "").trim();
+        const sonra = String(item.sonra ?? "").trim();
+        const cevaplar = Array.isArray(item.cevaplar)
+          ? item.cevaplar.map((c) => String(c).trim()).filter(Boolean)
+          : item.cevap
+          ? [String(item.cevap).trim()]
+          : [];
+        if (!cevaplar.length) return;
+
+        const anahtar = `${metinTemizle(once)}|${metinTemizle(sonra)}|${metinTemizle(cevaplar[0])}`;
+        if (seen.has(anahtar)) return;
+        seen.add(anahtar);
+
+        const secenekSet = new Set([
+          cevaplar[0],
+          ...(Array.isArray(item.secenekler) ? item.secenekler : [])
+        ]);
+
+        liste.push({
+          konu: item.konu || "Boşluk Doldurma",
+          once: item.once ?? "",
+          sonra: item.sonra ?? "",
+          ceviri: item.ceviri || "",
+          cevaplar,
+          gosterilenCevap: cevaplar.join(" / "),
+          secenekler: karistir([...secenekSet]).slice(0, 4)
+        });
+      };
+
+        try {
+        const harici = window.SORU_HAVUZU?.[seviye]?.boslukDoldurma;
+        if (Array.isArray(harici)) {
+          harici.forEach(ekle);
+        }
+
+        const ekHavuz = window.BOSLUK_SORU_HAVUZU?.[seviye];
+        if (Array.isArray(ekHavuz)) {
+          ekHavuz.forEach(ekle);
+        }
+      } catch {}
+
+      (BOSLUK_HAVUZU[seviye] || BOSLUK_HAVUZU.Baslangic).forEach(ekle);
+      return liste;
+    }
+
+    function oturumuBaslat() {
+      const havuz = karistir(havuzdanSorulariAl(aktifSeviye));
+      sorular = havuz.slice(0, 10);
+      mevcutIndex = 0;
+      cevaplandi = false;
+      kayitlar = [];
+
+      document.getElementById("ozetAlani").hidden = true;
+      document.getElementById("soruAlani").hidden = false;
+      soruyuGoster();
+    }
+
+    function cumleyiRenderEt(soru, dolguMetni) {
+      const cumleEl = document.getElementById("cumleMetin");
+      const gosterilecek = dolguMetni ? dolguMetni : "______";
+      const durumSinifi = dolguMetni ? "dolu" : "bos";
+
+      cumleEl.innerHTML = `${escapeHtml(soru.once)}<span class="bosluk-slot ${durumSinifi}">${escapeHtml(gosterilecek)}</span>${escapeHtml(soru.sonra)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function soruyuGoster() {
+      const soru = sorular[mevcutIndex];
+      if (!soru) {
+        ozetiGoster();
+        return;
+      }
+
+      cevaplandi = false;
+      document.getElementById("konuEtiket").textContent = soru.konu;
+      document.getElementById("sayacEtiket").textContent = `Soru ${mevcutIndex + 1} / ${sorular.length}`;
+      document.getElementById("ilerlemeDolgu").style.width = `${(mevcutIndex / sorular.length) * 100}%`;
+      document.getElementById("cumleCeviri").textContent = soru.ceviri ? `Türkçesi: ${soru.ceviri}` : "";
+
+      cumleyiRenderEt(soru, "");
+
+      const chipsEl = document.getElementById("secenekChips");
+      chipsEl.innerHTML = soru.secenekler
+        .map(
+          (kelime) =>
+            `<button type="button" class="chip-btn" onclick="chipSec('${escapeHtml(kelime)}')">${escapeHtml(kelime)}</button>`
+        )
+        .join("");
+
+      const input = document.getElementById("boslukGirdi");
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+
+      const geri = document.getElementById("geriBildirim");
+      geri.textContent = "";
+      geri.className = "geri-bildirim";
+
+      const kontrolBtn = document.getElementById("kontrolBtn");
+      kontrolBtn.textContent = "Kontrol Et";
+      kontrolBtn.disabled = false;
+
+      const atlaBtn = document.getElementById("atlaBtn");
+      atlaBtn.disabled = false;
+    }
+
+    function chipSec(kelime) {
+      if (cevaplandi) return;
+      const soru = sorular[mevcutIndex];
+      const input = document.getElementById("boslukGirdi");
+      input.value = kelime;
+      input.focus();
+      if (soru) {
+        cumleyiRenderEt(soru, kelime);
+      }
+    }
+
+    function cevabiKontrolEt() {
+      const soru = sorular[mevcutIndex];
+      if (!soru) return;
+
+      if (cevaplandi) {
+        sonrakiAdim();
+        return;
+      }
+
+      const input = document.getElementById("boslukGirdi");
+      const kullaniciCevabi = input.value.trim();
+      const geri = document.getElementById("geriBildirim");
+
+      if (!kullaniciCevabi) {
+        geri.textContent = "Önce boşluğa bir kelime yaz veya Atla butonunu kullan.";
+        geri.className = "geri-bildirim uyari";
+        input.focus();
+        return;
+      }
+
+      const temizKullanici = metinTemizle(kullaniciCevabi);
+      const dogruMu = soru.cevaplar.some((aday) => metinTemizle(aday) === temizKullanici);
+
+      cevaplandi = true;
+      input.disabled = true;
+      document.getElementById("atlaBtn").disabled = true;
+      document.querySelectorAll(".chip-btn").forEach((b) => (b.disabled = true));
+
+      cumleyiRenderEt(soru, dogruMu ? kullaniciCevabi : soru.cevaplar[0]);
+
+      const kontrolBtn = document.getElementById("kontrolBtn");
+      kontrolBtn.textContent = mevcutIndex === sorular.length - 1 ? "Özeti Gör" : "Sonraki Soru →";
+
+      if (dogruMu) {
+        geri.textContent = "Harika, boşluk doğru tamamlandı!";
+        geri.className = "geri-bildirim dogru";
+        kayitlar.push({ ...soru, durum: "dogru", kullaniciCevabi });
+      } else {
+        geri.textContent = `Doğru karşılık: ${soru.gosterilenCevap}`;
+        geri.className = "geri-bildirim yanlis";
+        kayitlar.push({ ...soru, durum: "yanlis", kullaniciCevabi });
+      }
+    }
+
+    function soruyuAtla() {
+      const soru = sorular[mevcutIndex];
+      if (!soru || cevaplandi) return;
+
+      kayitlar.push({ ...soru, durum: "atlandi", kullaniciCevabi: "—" });
+      sonrakiAdim();
+    }
+
+    function sonrakiAdim() {
+      mevcutIndex += 1;
+      if (mevcutIndex >= sorular.length) {
+        ozetiGoster();
+      } else {
+        soruyuGoster();
+      }
+    }
+
+    function ozetiGoster() {
+      window.GunlukPratikDurum?.moduTamamlandiIsaretle("bosluk");
+
+      document.getElementById("ilerlemeDolgu").style.width = "100%";
+      document.getElementById("soruAlani").hidden = true;
+      document.getElementById("ozetAlani").hidden = false;
+
+      const dogru = kayitlar.filter((k) => k.durum === "dogru").length;
+      const yanlis = kayitlar.filter((k) => k.durum === "yanlis").length;
+      const atlanan = kayitlar.filter((k) => k.durum === "atlandi").length;
+      const oran = sorular.length ? Math.round((dogru / sorular.length) * 100) : 0;
+
+      document.getElementById("dogruSayisi").textContent = dogru;
+      document.getElementById("yanlisSayisi").textContent = yanlis;
+      document.getElementById("atlananSayisi").textContent = atlanan;
+      document.getElementById("ozetBasariDolgu").style.width = `${oran}%`;
+      document.getElementById("ozetYuzde").textContent = `Başarı Oranı: %${oran}`;
+
+      const liste = document.getElementById("ozetListe");
+      liste.innerHTML = kayitlar
+        .map((k) => {
+          const rozetMetin = k.durum === "dogru" ? "Doğru" : k.durum === "yanlis" ? "Yanlış" : "Atlandı";
+          const cumleOzet = `${escapeHtml(k.once)}[${escapeHtml(k.gosterilenCevap)}]${escapeHtml(k.sonra)}`;
+          return `
+            <div class="ozet-satir ${k.durum}">
+              <div class="ozet-sol">
+                <span class="ozet-konu">${escapeHtml(k.konu)}</span>
+                <strong>${cumleOzet}</strong>
+              </div>
+              <div class="ozet-sag">
+                <span class="ozet-cevap">Senin: ${escapeHtml(k.kullaniciCevabi)}</span>
+                <span class="ozet-rozet">${rozetMetin}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("boslukGirdi").addEventListener("input", (e) => {
+      if (cevaplandi) return;
+      const soru = sorular[mevcutIndex];
+      if (soru) {
+        cumleyiRenderEt(soru, e.target.value.trim());
+      }
+    });
+
+    document.getElementById("boslukGirdi").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        cevabiKontrolEt();
+      }
+    });
+
+    const gunlukDurum = window.GunlukPratikDurum?.gunlukDurumOku();
+    if (gunlukDurum?.tamamlanan?.bosluk) {
+      window.location.replace("gunun_pratigi.html");
+    } else {
+      seviyeYukle();
+      oturumuBaslat();
+    }
+  </script>
+</body>
+</html>

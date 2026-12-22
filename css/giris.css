@@ -1,0 +1,133 @@
+/* İçeriği ekranın tam ortasına hizalar */
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.karsilama-kutusu {
+  text-align: center;
+  padding: 20px;
+  opacity: 0;
+  animation: yavasGelis 1.2s ease-out 0.2s forwards;
+}
+
+@keyframes yavasGelis {
+  0% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* "Hoş geldiniz!" başlığı */
+.hosgeldiniz-baslik {
+  font-size:128px;
+  font-weight: 700;
+  color: rgba(69, 126, 192, 0.747);
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.75);
+  letter-spacing: 1px;
+  margin-bottom: 22px;
+  user-select: none;
+  font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif
+}
+
+/* Sadeleştirilmiş kapsül buton */
+.devam-butonu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 34px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: linear-gradient(90deg, #2b5876 0%, #7090da 100%);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.devam-butonu:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35);
+}
+
+.devam-butonu:active {
+  transform: translateY(0);
+}
+
+.devam-butonu .ok-ikon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  transition: transform 0.4s ease;
+}
+
+.devam-butonu:hover .ok-ikon {
+  transform: translateX(4px);
+}
+/* Sol alt köşedeki logo ve "LearnIt" yazısı */
+.sol-alt-marka {
+  position: fixed;
+  bottom: 815px;
+  left: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #ffffff;
+  user-select: none;
+  z-index: 2;
+  opacity: 0;
+  animation: yavasGelis 1.2s ease-out 1s forwards;
+}
+
+.logo-kutu {
+  width: 100px; /* Kendi boyutun neyse koruyabilirsin */
+  height: 100px;
+  border-radius: 12px; /* Logonun köşe yuvarlaklığına göre ayarla */
+  overflow: hidden; /* Dışarı taşan köşe piksellerini keser */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-kutu img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Kutuyu boşluk bırakmadan doldurur */
+  display: block;
+  transform: scale(1.04); /* Kenarlarda ince beyaz çizgi kalırsa 1px dışa taşırıp gizler */
+}
+  
+
+.marka-adi {
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-shadow: 0 2px 6px rgba(15, 23, 42, 0.3);
+}
+/* Tıklandığında aynı hareketin tersiyle aşağı doğru kayarak kaybolma */
+.karsilama-kutusu.cikis-animasyonu {
+  animation: asagiKaybol 0.9s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes asagiKaybol {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}

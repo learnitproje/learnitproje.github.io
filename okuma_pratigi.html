@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LearnIt - Okuma Pratiği</title>
+  <link rel="icon" type="image/png" href="img/image.png" />
+  
+<script src="okuma_metinleri_baslangic.js"></script>
+<script src="okuma_metinleri_orta.js"></script>
+<script src="okuma_metinleri_ileri.js"></script>
+<script src="okuma_metinleri.js"></script>
+  <script>
+    (function temaVeCizgiSenkronla() {
+      const TEMALAR = {
+        aero: "linear-gradient(135deg, #acccf5 0%, #3b82f6 55%, #8f46cf 100%)",
+        yesil: "linear-gradient(135deg, #98e4b4 10%, #34bb66 45%, #0c5e2a 100%)",
+        gunbatimi: "linear-gradient(135deg, #fde047 0%, #f97316 55%, #dc2626 100%)",
+        gece: "linear-gradient(140deg, #b6a6e2 0%, #7549db 50%, #741fa5 100%)"
+      };
+
+      const PROFIL_ANAHTARLARI = [
+        "learnitProfil",
+        "learnitAktifKullanici",
+        "learnitKullanici",
+        "learnitHesap",
+        "aktifKullanici"
+      ];
+
+      let profil = null;
+      for (const anahtar of PROFIL_ANAHTARLARI) {
+        try {
+          const ham = localStorage.getItem(anahtar);
+          if (!ham) continue;
+          const parsed = JSON.parse(ham);
+          if (parsed && typeof parsed === "object") {
+            profil = parsed;
+            break;
+          }
+        } catch {}
+      }
+
+      let tema = "aero";
+      let cizgiler = "yon1";
+
+      try {
+        tema =
+          localStorage.getItem("learnitTema") ||
+          localStorage.getItem("tema") ||
+          profil?.tema ||
+          profil?.theme ||
+          "aero";
+
+        cizgiler =
+          localStorage.getItem("learnitCizgiler") ||
+          localStorage.getItem("learnitCizgi") ||
+          profil?.cizgiler ||
+          profil?.cizgi ||
+          "yon1";
+      } catch {}
+
+      tema = String(tema || "aero").toLowerCase().trim();
+      if (!TEMALAR[tema]) tema = "aero";
+      const gradyan = TEMALAR[tema];
+
+      document.documentElement.dataset.tema = tema;
+      document.documentElement.dataset.cizgi = cizgiler;
+      document.documentElement.dataset.cizgiler = cizgiler;
+      document.documentElement.style.setProperty("--aktif-tema-gradyan", gradyan);
+
+      function uygula() {
+        if (!document.body) return;
+        document.body.dataset.tema = tema;
+        document.body.dataset.cizgi = cizgiler;
+        document.body.dataset.cizgiler = cizgiler;
+        document.body.style.setProperty("--aktif-tema-gradyan", gradyan);
+        document.body.style.backgroundImage = gradyan;
+
+        const cizgiEl = document.querySelector(".arka-plan-cizgiler");
+        if (cizgiEl) {
+          cizgiEl.dataset.tema = tema;
+          cizgiEl.dataset.cizgi = cizgiler;
+          cizgiEl.dataset.cizgiler = cizgiler;
+          cizgiEl.classList.remove("yon1", "yon2", "kapali", "yok");
+          cizgiEl.classList.add(cizgiler);
+          cizgiEl.style.display = (cizgiler === "yok" || cizgiler === "kapali") ? "none" : "";
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", uygula);
+      } else {
+        uygula();
+      }
+      window.addEventListener("pageshow", uygula);
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/arkaplan.css" />
+  <link rel="stylesheet" href="css/okuma_pratigi.css" />
+</head>
+<body>
+  <div class="arka-plan-cizgiler" aria-hidden="true"></div>
+
+  <header class="ust-bar">
+    <button type="button" class="geri-btn" onclick="window.location.href='anamenu.html'">
+      <svg class="geri-ok" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Geri Dön</span>
+    </button>
+
+    <div class="seviye-rozet" id="seviyeRozet">
+      <span class="seviye-ikon-kutu" id="seviyeIkonKutu" aria-hidden="true"></span>
+      <span id="seviyeMetin">Orta Seviye</span>
+    </div>
+  </header>
+
+  <main class="okuma-kapsayici">
+    <h1 class="sayfa-baslik">Okuma Pratiği</h1>
+
+    <div class="metin-secici" id="metinSecici" role="tablist" aria-label="Okuma metinleri"></div>
+
+    <section class="okuma-grid">
+      <article class="cam-panel paragraf-panel">
+        <div class="panel-ust">
+          <span class="etiket" id="metinKonu">Günlük Yaşam</span>
+          <span class="etiket" id="metinSure">~2 dk okuma</span>
+        </div>
+        <h2 class="paragraf-baslik" id="paragrafBaslik">...</h2>
+        <div class="paragraf-metin" id="paragrafMetin"></div>
+      </article>
+
+      <aside class="cam-panel sorular-panel" aria-live="polite">
+        <div class="panel-ust">
+          <span class="etiket" id="soruSayac">Soru 1 / 3</span>
+          <span class="etiket" id="puanEtiket">Doğru: 0</span>
+        </div>
+
+        <p class="soru-cumle" id="soruCumle">...</p>
+        <div class="sik-listesi" id="sikListesi"></div>
+        <div class="geri-bildirim" id="geriBildirim"></div>
+
+        <div class="aksiyon-satir">
+          <button type="button" class="btn-ikincil" id="oncekiBtn" onclick="soruDegistir(-1)">Önceki</button>
+          <button type="button" class="btn-birincil" id="sonrakiBtn" onclick="sonrakiVeyaBitir()">Sonraki</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="cam-panel sonuc-panel" id="sonucPanel" hidden aria-live="polite">
+      <h2 class="sonuc-baslik">Test Tamamlandı</h2>
+
+      <div class="basari-bar-kapsayici">
+        <div class="basari-bar-yol">
+          <div class="basari-bar-dolgu" id="basariBarDolgu"></div>
+        </div>
+        <p class="basari-oran-metin" id="basariOranMetin">Başarı Oranı: %0 (0 soru)</p>
+      </div>
+
+      <div class="sonuc-ozet-grid">
+        <div class="sonuc-kutu dogru">
+          <span class="sonuc-sayi" id="sonucDogru">0</span>
+          <span class="sonuc-etiket">Doğru</span>
+        </div>
+        <div class="sonuc-kutu yanlis">
+          <span class="sonuc-sayi" id="sonucYanlis">0</span>
+          <span class="sonuc-etiket">Yanlış</span>
+        </div>
+        <div class="sonuc-kutu bos">
+          <span class="sonuc-sayi" id="sonucBos">0</span>
+          <span class="sonuc-etiket">Boş</span>
+        </div>
+      </div>
+
+      <div class="sonuc-aksiyonlar">
+        <button type="button" class="btn-ikincil" onclick="testiTekrarAc()">Sorulara Dön</button>
+        <button type="button" class="btn-birincil" onclick="window.location.href='anamenu.html'">Ana Menüye Dön</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/okuma_metinleri_baslangic.js"></script>
+  <script src="js/okuma_metinleri_orta.js"></script>
+  <script src="js/okuma_metinleri_ileri.js"></script>
+  <script src="js/okuma_metinleri.js"></script>
+
+  <script>
+    const PROFIL_ANAHTARLARI = [
+      "learnitProfil",
+      "learnitAktifKullanici",
+      "learnitKullanici",
+      "learnitHesap",
+      "aktifKullanici"
+    ];
+
+    function aktifHesapAnahtari() {
+      const anahtarlar = [
+        "LearnitProfil",
+        "learnitProfil",
+        "LearnitAktifKullanici",
+        "learnitAktifKullanici",
+        "LearnitKullanici",
+        "learnitKullanici",
+        "LearnitHesap",
+        "learnitHesap",
+        "aktifKullanici"
+      ];
+
+      for (const k of anahtarlar) {
+        try {
+          const ham = localStorage.getItem(k);
+          if (!ham) continue;
+
+          if (!ham.trim().startsWith("{")) {
+            const temiz = ham.trim().toLowerCase();
+            if (temiz && temiz !== "guest" && temiz !== "null") return temiz;
+            continue;
+          }
+
+          const p = JSON.parse(ham);
+          const aday =
+            p?.uid ||
+            p?.id ||
+            p?.email ||
+            p?.eposta ||
+            p?.mail ||
+            p?.kullaniciAdi ||
+            p?.username ||
+            p?.user ||
+            p?.hesapAdi ||
+            p?.ad ||
+            p?.isim;
+
+          if (aday) return String(aday).trim().toLowerCase();
+        } catch {}
+      }
+
+      return "misafir";
+    }
+
+    function seviyeAl() {
+      let ham = localStorage.getItem("learnitSeviye") || "Orta";
+      for (const k of PROFIL_ANAHTARLARI) {
+        try {
+          const p = JSON.parse(localStorage.getItem(k) || "null");
+          if (p?.seviye || p?.level) {
+            ham = p.seviye || p.level;
+            break;
+          }
+        } catch {}
+      }
+      const s = String(ham).toLowerCase();
+      if (s.includes("ileri") || s.includes("advanced")) return "Ileri";
+      if (s.includes("baslangic") || s.includes("başlangıç") || s.includes("beginner")) return "Baslangic";
+      return "Orta";
+    }
+
+    const seviye = seviyeAl();
+    const seviyeAdlari = {
+      Baslangic: "Başlangıç Seviyesi",
+      Orta: "Orta Seviye",
+      Ileri: "İleri Seviye"
+    };
+    const seviyeIkonlari = {
+      Baslangic: `
+        <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
+          <polygon points="24,6 42,24 24,42 6,24" fill="rgba(125,211,252,0.35)" stroke="#e0f2fe" stroke-width="3" stroke-linejoin="round" />
+          <polygon points="24,15 33,24 24,33 15,24" stroke="#ffffff" stroke-width="2" />
+        </svg>
+      `,
+      Orta: `
+        <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
+          <polygon points="24,5 41,24 24,43 7,24" fill="rgba(253,224,71,0.22)" stroke="#fef08a" stroke-width="3" stroke-linejoin="round" />
+          <polygon points="24,14 32,24 24,34 16,24" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
+          <circle cx="24" cy="24" r="3" fill="#fef08a" />
+        </svg>
+      `,
+      Ileri: `
+        <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
+          <polygon points="24,4 41,14 41,34 24,44 7,34 7,14" fill="rgba(196,181,253,0.35)" stroke="#f3e8ff" stroke-width="3" stroke-linejoin="round" />
+          <polygon points="24,13 33,24 24,35 15,24" stroke="#ffffff" stroke-width="2.2" />
+        </svg>
+      `
+    };
+
+    document.getElementById("seviyeIkonKutu").innerHTML = seviyeIkonlari[seviye] || seviyeIkonlari.Orta;
+    document.getElementById("seviyeMetin").textContent = seviyeAdlari[seviye] || "Orta Seviye";
+
+    const liste =
+      typeof window.gunlukOkumaMetinleriniGetir === "function"
+        ? window.gunlukOkumaMetinleriniGetir(seviye, 3)
+        : [];
+
+    let metinIdx = 0;
+    let soruIdx = 0;
+    const cevaplar = {};
+
+    let enYuksekAcilanMetinIdx = 0;
+    let testKilitli = false;
+
+    function temizBaslik(baslik) {
+      return String(baslik || "").replace(/\s*\(\d+\)$/, "").trim();
+    }
+
+    function metinTamamlandiMi(metinObj) {
+      if (!metinObj) return false;
+      return metinObj.sorular.every((_, i) => Boolean(cevaplar[`${metinObj.id}_${i}`]));
+    }
+
+    function secicileriCiz() {
+      const kapsayici = document.getElementById("metinSecici");
+      if (!liste.length) {
+        kapsayici.innerHTML = "";
+        return;
+      }
+
+      kapsayici.innerHTML = liste
+        .map((m, i) => {
+          const aktif = i === metinIdx;
+          const kilitliSekme = i > enYuksekAcilanMetinIdx;
+          return `
+            <button
+              type="button"
+              class="sekme-btn ${aktif ? "aktif" : ""} ${kilitliSekme ? "pasif-sekme" : ""}"
+              ${kilitliSekme ? "disabled aria-disabled='true'" : ""}
+              onclick="metinSec(${i})"
+            >
+              ${temizBaslik(m.baslik)}
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function metinSec(i) {
+      if (i > enYuksekAcilanMetinIdx) return;
+      metinIdx = i;
+      soruIdx = 0;
+      document.getElementById("sonucPanel").hidden = true;
+      document.querySelector(".okuma-grid").hidden = false;
+      secicileriCiz();
+      ekraniGuncelle();
+    }
+
+    function soruDegistir(yon) {
+      const m = liste[metinIdx];
+      if (!m) return;
+      const yeni = soruIdx + yon;
+      if (yeni >= 0 && yeni < m.sorular.length) {
+        soruIdx = yeni;
+        ekraniGuncelle();
+      }
+    }
+
+    function sikSec(idx) {
+      if (testKilitli) return;
+      const m = liste[metinIdx];
+      if (!m) return;
+      const s = m.sorular[soruIdx];
+      // Cevap seçilirken doğru/yanlış ipucu verilmez; test bitince değerlendirilir
+      cevaplar[`${m.id}_${soruIdx}`] = { secili: idx, dogruMu: idx === s.dogru };
+      ekraniGuncelle();
+    }
+
+    function sonrakiVeyaBitir() {
+      const m = liste[metinIdx];
+      if (!m) return;
+
+      if (soruIdx < m.sorular.length - 1) {
+        soruDegistir(1);
+        return;
+      }
+
+      if (metinIdx < liste.length - 1) {
+        metinIdx += 1;
+        enYuksekAcilanMetinIdx = Math.max(enYuksekAcilanMetinIdx, metinIdx);
+        soruIdx = 0;
+        secicileriCiz();
+        ekraniGuncelle();
+        return;
+      }
+
+      testiBitir();
+    }
+
+    function testiBitir() {
+      if (!liste.length) return;
+
+      testKilitli = true;
+      enYuksekAcilanMetinIdx = liste.length - 1;
+
+      let dogru = 0;
+      let yanlis = 0;
+      let bos = 0;
+      let toplamSoru = 0;
+
+      liste.forEach((m) => {
+        m.sorular.forEach((_, i) => {
+          toplamSoru += 1;
+          const kayit = cevaplar[`${m.id}_${i}`];
+          if (!kayit) bos += 1;
+          else if (kayit.dogruMu) dogru += 1;
+          else yanlis += 1;
+        });
+      });
+
+      const oran = toplamSoru > 0 ? Math.round((dogru / toplamSoru) * 100) : 0;
+
+      document.getElementById("basariOranMetin").textContent = `Başarı Oranı: %${oran} (${toplamSoru} soru)`;
+      document.getElementById("basariBarDolgu").style.width = `${oran}%`;
+      document.getElementById("sonucDogru").textContent = String(dogru);
+      document.getElementById("sonucYanlis").textContent = String(yanlis);
+      document.getElementById("sonucBos").textContent = String(bos);
+
+      document.querySelector(".okuma-grid").hidden = true;
+      const sonucPanel = document.getElementById("sonucPanel");
+      sonucPanel.hidden = false;
+      sonucPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      const bugun = window.okumaBugunTarihi
+        ? window.okumaBugunTarihi()
+        : new Date().toISOString().slice(0, 10);
+
+      const hesapKey = aktifHesapAnahtari();
+
+      try {
+        localStorage.setItem(
+          `LearnitOkumaTamam_${hesapKey}`,
+          JSON.stringify({ tarih: bugun, oran })
+        );
+        localStorage.setItem(
+          "LearnitOkumaSonSonuc",
+          JSON.stringify({ tarih: bugun, hesapKey, dogru, yanlis, bos, toplamSoru, oran })
+        );
+        localStorage.removeItem("learnitOkumaTamam");
+        localStorage.removeItem("learnitOkumaTamamTarih");
+        localStorage.removeItem("LearnitOkumaTamam");
+        localStorage.removeItem("LearnitOkumaTamamTarih");
+      } catch {}
+    }
+
+    function testiTekrarAc() {
+      document.getElementById("sonucPanel").hidden = true;
+      document.querySelector(".okuma-grid").hidden = false;
+      secicileriCiz();
+      ekraniGuncelle();
+    }
+
+    function testiSifirlaVeTekrarCoz() {
+      Object.keys(cevaplar).forEach((k) => delete cevaplar[k]);
+      testKilitli = false;
+      metinIdx = 0;
+      enYuksekAcilanMetinIdx = 0;
+      soruIdx = 0;
+      document.getElementById("sonucPanel").hidden = true;
+      document.querySelector(".okuma-grid").hidden = false;
+      secicileriCiz();
+      ekraniGuncelle();
+    }
+
+    function ekraniGuncelle() {
+      const m = liste[metinIdx];
+      if (!m) {
+        document.getElementById("paragrafBaslik").textContent = "Metin bulunamadı";
+        document.getElementById("soruCumle").textContent = "js/okuma_metinleri_*.js dosyalarını kontrol et.";
+        return;
+      }
+
+      const s = m.sorular[soruIdx];
+      document.getElementById("metinKonu").textContent = m.konu;
+      document.getElementById("metinSure").textContent = String(m.sure || "~2 dk").replace(/^-/, "~");
+      document.getElementById("paragrafBaslik").textContent = temizBaslik(m.baslik);
+      document.getElementById("paragrafMetin").innerHTML = m.paragraflar.map((p) => `<p>${p}</p>`).join("");
+
+      const yanitlananSayi = m.sorular.reduce(
+        (acc, _, i) => acc + (cevaplar[`${m.id}_${i}`] ? 1 : 0),
+        0
+      );
+
+      document.getElementById("soruSayac").textContent = `Soru ${soruIdx + 1} / ${m.sorular.length}`;
+      document.getElementById("puanEtiket").textContent = testKilitli
+        ? `Yanıtlandı: ${yanitlananSayi}/${m.sorular.length}`
+        : `Seçilen: ${yanitlananSayi}/${m.sorular.length}`;
+      document.getElementById("soruCumle").textContent = s.soru;
+
+      const kayit = cevaplar[`${m.id}_${soruIdx}`];
+      const harfler = ["A", "B", "C", "D"];
+      document.getElementById("sikListesi").innerHTML = s.siklar
+        .map((sik, i) => {
+          let ek = "";
+          if (testKilitli && kayit) {
+            if (i === s.dogru) ek = "dogru";
+            else if (i === kayit.secili) ek = "yanlis";
+          } else if (kayit && kayit.secili === i) {
+            ek = "secili";
+          }
+
+          return `
+            <button
+              type="button"
+              class="sik-btn ${ek} ${testKilitli ? "kilitli" : ""}"
+              ${testKilitli ? "disabled" : ""}
+              onclick="sikSec(${i})"
+            >
+              <span class="sik-harf">${harfler[i]}</span>
+              <span>${sik}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      const geri = document.getElementById("geriBildirim");
+      if (testKilitli) {
+        const ekAciklama = s.aciklama ? ` ${s.aciklama}` : "";
+        geri.textContent = `Test tamamlandı (cevaplar kilitli).${ekAciklama}`;
+        geri.className = "geri-bildirim kilitli";
+      } else if (!kayit) {
+        geri.textContent = "Metindeki ipucuna göre bir şık seç. Sonuçlar test bitince açıklanır.";
+        geri.className = "geri-bildirim";
+      } else {
+        geri.textContent = "Cevabın kaydedildi. Sonuçlar test bitince gösterilecek.";
+        geri.className = "geri-bildirim";
+      }
+
+      const sonrakiBtn = document.getElementById("sonrakiBtn");
+      const sonSoruda = soruIdx === m.sorular.length - 1;
+      const sonMetinde = metinIdx === liste.length - 1;
+
+      document.getElementById("oncekiBtn").disabled = soruIdx === 0;
+      sonrakiBtn.disabled = false;
+
+      if (!sonSoruda) {
+        sonrakiBtn.textContent = "Sonraki";
+      } else if (!sonMetinde) {
+        sonrakiBtn.textContent = "Diğer Metne Geç →";
+      } else {
+        sonrakiBtn.textContent = "Testi Bitir →";
+      }
+    }
+
+    secicileriCiz();
+    ekraniGuncelle();
+  </script>
+</body>
+</html>

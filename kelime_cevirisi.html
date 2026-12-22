@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Günün Pratiği - Kelime Çevirisi</title>
+  <link rel="icon" type="image/png" href="img/image.png" />
+
+  <script>
+    (function temaVeCizgiSenkronla() {
+      const TEMALAR = {
+        aero: "linear-gradient(135deg, #acccf5 0%, #3b82f6 55%, #8f46cf 100%)",
+        yesil: "linear-gradient(135deg, #98e4b4 10%, #34bb66 45%, #0c5e2a 100%)",
+        gunbatimi: "linear-gradient(135deg, #fde047 0%, #f97316 55%, #dc2626 100%)",
+        gece: "linear-gradient(140deg, #b6a6e2 0%, #7549db 50%, #741fa5 100%)"
+      };
+
+      const PROFIL_ANAHTARLARI = [
+        "learnitProfil",
+        "learnitAktifKullanici",
+        "learnitKullanici",
+        "learnitHesap",
+        "aktifKullanici"
+      ];
+
+      let profil = null;
+      for (const anahtar of PROFIL_ANAHTARLARI) {
+        try {
+          const ham = localStorage.getItem(anahtar);
+          if (!ham) continue;
+          const parsed = JSON.parse(ham);
+          if (parsed && typeof parsed === "object") {
+            profil = parsed;
+            break;
+          }
+        } catch {}
+      }
+
+      let tema = "aero";
+      let cizgiler = "yon1";
+
+      try {
+        tema =
+          localStorage.getItem("learnitTema") ||
+          localStorage.getItem("tema") ||
+          profil?.tema ||
+          profil?.theme ||
+          "aero";
+
+        cizgiler =
+          localStorage.getItem("learnitCizgiler") ||
+          localStorage.getItem("learnitCizgi") ||
+          profil?.cizgiler ||
+          profil?.cizgi ||
+          "yon1";
+      } catch {}
+
+      tema = String(tema || "aero").toLowerCase().trim();
+      if (!TEMALAR[tema]) tema = "aero";
+
+      const gradyan = TEMALAR[tema];
+
+      document.documentElement.dataset.tema = tema;
+      document.documentElement.dataset.cizgi = cizgiler;
+      document.documentElement.dataset.cizgiler = cizgiler;
+      document.documentElement.style.setProperty("--aktif-tema-gradyan", gradyan);
+
+      function bodyVeCizgileriUygula() {
+        if (!document.body) return;
+        document.body.dataset.tema = tema;
+        document.body.dataset.cizgi = cizgiler;
+        document.body.dataset.cizgiler = cizgiler;
+        document.body.style.setProperty("--aktif-tema-gradyan", gradyan);
+        document.body.style.backgroundImage = gradyan;
+
+        const cizgiEl = document.querySelector(".arka-plan-cizgiler");
+        if (cizgiEl) {
+          cizgiEl.dataset.tema = tema;
+          cizgiEl.dataset.cizgi = cizgiler;
+          cizgiEl.dataset.cizgiler = cizgiler;
+          cizgiEl.classList.remove("yon1", "yon2", "kapali", "yok");
+          cizgiEl.classList.add(cizgiler);
+          cizgiEl.style.display = (cizgiler === "yok" || cizgiler === "kapali") ? "none" : "";
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bodyVeCizgileriUygula);
+      } else {
+        bodyVeCizgileriUygula();
+      }
+
+      window.addEventListener("pageshow", bodyVeCizgileriUygula);
+      window.addEventListener("storage", (e) => {
+        if (
+          e.key === "learnitTema" ||
+          e.key === "tema" ||
+          e.key === "learnitCizgiler" ||
+          e.key === "learnitCizgi"
+        ) {
+          temaVeCizgiSenkronla();
+        }
+      });
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/arkaplan.css" />
+  <link rel="stylesheet" href="css/kelime_cevirisi.css" />
+</head>
+<body>
+  <div class="arka-plan-cizgiler" aria-hidden="true"></div>
+
+  <header class="ust-bar">
+    <button type="button" class="geri-don-btn" onclick="window.location.href='gunun_pratigi.html'">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Geri Dön</span>
+    </button>
+
+    <div class="seviye-rozet" id="seviyeRozet">
+      <svg class="seviye-sembol-svg" id="seviyeSembol" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <polygon points="18,3 33,18 18,33 3,18" stroke="currentColor" stroke-width="2.2" fill="currentColor" fill-opacity="0.18" />
+        <polygon points="18,9.5 26.5,18 18,26.5 9.5,18" stroke="currentColor" stroke-width="1.8" fill="none" />
+        <polygon points="18,14 22,18 18,22 14,18" fill="currentColor" fill-opacity="0.65" />
+      </svg>
+      <span class="seviye-metin" id="seviyeMetin">Başlangıç Seviyesi</span>
+    </div>
+  </header>
+
+  <main class="cevir-kapsayici">
+    <h1 class="sayfa-baslik">Günün Pratiği - Kelime Çevirisi</h1>
+
+    <section class="cevir-kart" id="cevirKart" aria-live="polite">
+      <div class="kart-ust-satir">
+        <span class="yon-etiket" id="yonEtiket">Türkçe → İngilizce</span>
+        <span class="sayac-etiket" id="sayacEtiket">Soru 1 / 16</span>
+      </div>
+
+      <div class="ilerleme-yol" aria-hidden="true">
+        <div class="ilerleme-dolgu" id="ilerlemeDolgu"></div>
+      </div>
+
+      <div class="soru-alani" id="soruAlani">
+        <p class="soru-alt-not">Aşağıdaki ifadeyi çevir:</p>
+        <div class="kaynak-kelime" id="kaynakKelime">...</div>
+
+        <label class="girdi-etiket" for="cevapGirdi">Çevirin</label>
+        <input
+          type="text"
+          id="cevapGirdi"
+          class="cevap-girdi"
+          placeholder="Karşılığını buraya yaz..."
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+
+        <div class="geri-bildirim" id="geriBildirim" role="status"></div>
+
+        <div class="buton-satiri">
+          <button type="button" class="btn-ikincil" id="atlaBtn" onclick="soruyuAtla()">
+            Atla
+          </button>
+          <button type="button" class="btn-birincil" id="kontrolBtn" onclick="cevabiKontrolEt()">
+            Kontrol Et
+          </button>
+        </div>
+      </div>
+
+      <div class="ozet-alani" id="ozetAlani" hidden>
+        <h2 class="ozet-baslik">Test Tamamlandı!</h2>
+        <p class="ozet-alt">16 kelimelik (8 TR→EN, 8 EN→TR) çeviri setini bitirdin.</p>
+
+        <div class="ozet-istatistikler">
+          <div class="stat-kutu dogru">
+            <span class="stat-sayi" id="dogruSayisi">0</span>
+            <span class="stat-ad">Doğru</span>
+          </div>
+          <div class="stat-kutu yanlis">
+            <span class="stat-sayi" id="yanlisSayisi">0</span>
+            <span class="stat-ad">Yanlış</span>
+          </div>
+          <div class="stat-kutu atlanan">
+            <span class="stat-sayi" id="atlananSayisi">0</span>
+            <span class="stat-ad">Atlanan</span>
+          </div>
+        </div>
+
+        <div class="ozet-liste" id="ozetListe"></div>
+
+        <div class="buton-satiri ozet-butonlar">
+          <button type="button" class="btn-birincil" onclick="window.location.href='gunun_pratigi.html'">
+            Alıştırmalara Dön
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="sorular.js"></script>
+  <script src="gunluk_pratik_durum.js"></script>
+  <script>
+    const SEVIYE_BILGI = {
+      Baslangic: { ad: "Başlangıç Seviyesi", ton: "#e0f2fe" },
+      Orta: { ad: "Orta Seviye", ton: "#fef08a" },
+      Ileri: { ad: "İleri Seviye", ton: "#e9d5ff" }
+    };
+
+    const YEDEK_KELIMELER = {
+      Baslangic: [
+        { tr: "kitap", en: "book" },
+        { tr: "okul", en: "school" },
+        { tr: "su", en: "water" },
+        { tr: "arkadaş", en: "friend" },
+        { tr: "ev", en: "house" },
+        { tr: "sabah", en: "morning" },
+        { tr: "öğretmen", en: "teacher" },
+        { tr: "zaman", en: "time" },
+        { tr: "şehir", en: "city" },
+        { tr: "yemek", en: "food" }
+      ],
+      Orta: [
+        { tr: "karar", en: "decision" },
+        { tr: "çevre", en: "environment" },
+        { tr: "gelişmek", en: "improve" },
+        { tr: "başarı", en: "achievement" },
+        { tr: "deneyim", en: "experience" },
+        { tr: "fırsat", en: "opportunity" },
+        { tr: "öneri", en: "suggestion" },
+        { tr: "sorumluluk", en: "responsibility" },
+        { tr: "alışkanlık", en: "habit" },
+        { tr: "hedef", en: "goal" }
+      ],
+      Ileri: [
+        { tr: "sürdürülebilir", en: "sustainable" },
+        { tr: "kapsamlı", en: "comprehensive" },
+        { tr: "varsayım", en: "assumption" },
+        { tr: "sonuçlandırmak", en: "conclude" },
+        { tr: "çelişki", en: "contradiction" },
+        { tr: "öncelik", en: "priority" },
+        { tr: "uyarlamak", en: "adapt" },
+        { tr: "kaynak", en: "resource" },
+        { tr: "etkileşim", en: "interaction" },
+        { tr: "doğrulamak", en: "verify" }
+      ]
+    };
+
+    let aktifSeviye = "Baslangic";
+    let sorular = [];
+    let mevcutIndex = 0;
+    let cevaplandi = false;
+    let kayitlar = [];
+
+    function seviyeNormalizeEt(ham) {
+      if (!ham) return "Baslangic";
+      const s = String(ham)
+        .toLowerCase()
+        .replace(/ı/g, "i")
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ş/g, "s")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c")
+        .trim();
+      if (s.includes("ileri") || s.includes("advanced")) return "Ileri";
+      if (s.includes("orta") || s.includes("intermediate")) return "Orta";
+      return "Baslangic";
+    }
+
+    function profiliAl() {
+      const anahtarlar = [
+        "learnitProfil",
+        "learnitAktifKullanici",
+        "learnitKullanici",
+        "learnitHesap",
+        "aktifKullanici"
+      ];
+      for (const k of anahtarlar) {
+        try {
+          const ham = localStorage.getItem(k);
+          if (!ham) continue;
+          const parsed = JSON.parse(ham);
+          if (parsed && typeof parsed === "object") return parsed;
+        } catch {}
+      }
+      return null;
+    }
+
+    function seviyeYukle() {
+      const profil = profiliAl();
+      const ham = profil?.seviye ?? profil?.level ?? localStorage.getItem("learnitSeviye");
+      aktifSeviye = seviyeNormalizeEt(ham);
+
+      const bilgi = SEVIYE_BILGI[aktifSeviye] || SEVIYE_BILGI.Baslangic;
+      document.getElementById("seviyeMetin").textContent = bilgi.ad;
+      const sembol = document.getElementById("seviyeSembol");
+      sembol.dataset.seviye = aktifSeviye;
+      sembol.style.color = bilgi.ton;
+    }
+
+    function karistir(dizi) {
+      const kopya = [...dizi];
+      for (let i = kopya.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [kopya[i], kopya[j]] = [kopya[j], kopya[i]];
+      }
+      return kopya;
+    }
+
+    function metinTemizle(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/^(to|the|a|an)\s+/i, "")
+        .replace(/[.,!?;:'"()]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function havuzdanKelimeCiftleriAl(seviye) {
+      const ciftler = [];
+      const seen = new Set();
+
+      const ekle = (tr, en) => {
+        const t = String(tr || "").trim();
+        const e = String(en || "").trim();
+        if (!t || !e) return;
+        const anahtar = `${metinTemizle(t)}|${metinTemizle(e)}`;
+        if (!seen.has(anahtar)) {
+          seen.add(anahtar);
+          ciftler.push({ tr: t, en: e });
+        }
+      };
+
+      try {
+        const havuz = window.SORU_HAVUZU?.[seviye];
+        if (Array.isArray(havuz?.kelimeler)) {
+          havuz.kelimeler.forEach((item) => ekle(item.tr || item.turkce, item.en || item.ingilizce));
+        }
+      } catch {}
+
+      (YEDEK_KELIMELER[seviye] || YEDEK_KELIMELER.Baslangic).forEach((item) => ekle(item.tr, item.en));
+      return ciftler;
+    }
+
+    function setOlustur() {
+      const havuz = karistir(havuzdanKelimeCiftleriAl(aktifSeviye));
+      const trToEnKaynak = havuz.slice(0, 8);
+      const enToTrKaynak = karistir(havuz).slice(0, 8);
+
+      const trToEnSorular = trToEnKaynak.map((item, idx) => ({
+        id: `tr-en-${idx}`,
+        yon: "tr-en",
+        yonEtiket: "Türkçe → İngilizce",
+        kaynak: item.tr,
+        cevaplar: item.en.split("/").map((x) => x.trim()),
+        gosterilenCevap: item.en
+      }));
+
+      const enToTrSorular = enToTrKaynak.map((item, idx) => ({
+        id: `en-tr-${idx}`,
+        yon: "en-tr",
+        yonEtiket: "İngilizce → Türkçe",
+        kaynak: item.en,
+        cevaplar: item.tr.split("/").map((x) => x.trim()),
+        gosterilenCevap: item.tr
+      }));
+
+      return karistir([...trToEnSorular, ...enToTrSorular]);
+    }
+
+    function oturumuBaslat() {
+      sorular = setOlustur();
+      mevcutIndex = 0;
+      cevaplandi = false;
+      kayitlar = [];
+
+      document.getElementById("ozetAlani").hidden = true;
+      document.getElementById("soruAlani").hidden = false;
+      soruyuGoster();
+    }
+
+    function soruyuGoster() {
+      const soru = sorular[mevcutIndex];
+      if (!soru) {
+        ozetiGoster();
+        return;
+      }
+
+      cevaplandi = false;
+      document.getElementById("yonEtiket").textContent = soru.yonEtiket;
+      document.getElementById("sayacEtiket").textContent = `Soru ${mevcutIndex + 1} / ${sorular.length}`;
+      document.getElementById("ilerlemeDolgu").style.width = `${(mevcutIndex / sorular.length) * 100}%`;
+      document.getElementById("kaynakKelime").textContent = soru.kaynak;
+
+      const input = document.getElementById("cevapGirdi");
+      input.value = "";
+      input.disabled = false;
+      input.placeholder = soru.yon === "tr-en" ? "İngilizce karşılığını yaz..." : "Türkçe karşılığını yaz...";
+      input.focus();
+
+      const geri = document.getElementById("geriBildirim");
+      geri.textContent = "";
+      geri.className = "geri-bildirim";
+
+      const kontrolBtn = document.getElementById("kontrolBtn");
+      kontrolBtn.textContent = "Kontrol Et";
+      kontrolBtn.disabled = false;
+
+      const atlaBtn = document.getElementById("atlaBtn");
+      atlaBtn.disabled = false;
+    }
+
+    function cevabiKontrolEt() {
+      const soru = sorular[mevcutIndex];
+      if (!soru) return;
+
+      if (cevaplandi) {
+        sonrakiAdim();
+        return;
+      }
+
+      const input = document.getElementById("cevapGirdi");
+      const kullaniciCevabi = input.value.trim();
+      const geri = document.getElementById("geriBildirim");
+
+      if (!kullaniciCevabi) {
+        geri.textContent = "Önce bir çeviri yaz veya Atla butonunu kullan.";
+        geri.className = "geri-bildirim uyari";
+        input.focus();
+        return;
+      }
+
+      const temizKullanici = metinTemizle(kullaniciCevabi);
+      const dogruMu = soru.cevaplar.some((aday) => metinTemizle(aday) === temizKullanici);
+
+      cevaplandi = true;
+      input.disabled = true;
+      document.getElementById("atlaBtn").disabled = true;
+
+      const kontrolBtn = document.getElementById("kontrolBtn");
+      kontrolBtn.textContent = mevcutIndex === sorular.length - 1 ? "Özeti Gör" : "Sonraki Soru →";
+
+      if (dogruMu) {
+        geri.textContent = "Harika, doğru çeviri!";
+        geri.className = "geri-bildirim dogru";
+        kayitlar.push({ ...soru, durum: "dogru", kullaniciCevabi });
+      } else {
+        geri.textContent = `Doğru karşılık: ${soru.gosterilenCevap}`;
+        geri.className = "geri-bildirim yanlis";
+        kayitlar.push({ ...soru, durum: "yanlis", kullaniciCevabi });
+      }
+    }
+
+    function soruyuAtla() {
+      const soru = sorular[mevcutIndex];
+      if (!soru || cevaplandi) return;
+
+      kayitlar.push({ ...soru, durum: "atlandi", kullaniciCevabi: "—" });
+      sonrakiAdim();
+    }
+
+    function sonrakiAdim() {
+      mevcutIndex += 1;
+      if (mevcutIndex >= sorular.length) {
+        ozetiGoster();
+      } else {
+        soruyuGoster();
+      }
+    }
+
+    function ozetiGoster() {
+      window.GunlukPratikDurum?.moduTamamlandiIsaretle("ceviri");
+
+      document.getElementById("ilerlemeDolgu").style.width = "100%";
+      document.getElementById("soruAlani").hidden = true;
+      document.getElementById("ozetAlani").hidden = false;
+
+      const dogru = kayitlar.filter((k) => k.durum === "dogru").length;
+      const yanlis = kayitlar.filter((k) => k.durum === "yanlis").length;
+      const atlanan = kayitlar.filter((k) => k.durum === "atlandi").length;
+
+      document.getElementById("dogruSayisi").textContent = dogru;
+      document.getElementById("yanlisSayisi").textContent = yanlis;
+      document.getElementById("atlananSayisi").textContent = atlanan;
+
+      const liste = document.getElementById("ozetListe");
+      liste.innerHTML = kayitlar
+        .map((k) => {
+          const rozetMetin = k.durum === "dogru" ? "Doğru" : k.durum === "yanlis" ? "Yanlış" : "Atlandı";
+          return `
+            <div class="ozet-satir ${k.durum}">
+              <div class="ozet-sol">
+                <span class="ozet-yon">${k.yonEtiket}</span>
+                <strong>${k.kaynak}</strong>
+              </div>
+              <div class="ozet-sag">
+                <span class="ozet-cevap">Senin: ${k.kullaniciCevabi} · Cevap: ${k.gosterilenCevap}</span>
+                <span class="ozet-rozet">${rozetMetin}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("cevapGirdi").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        cevabiKontrolEt();
+      }
+    });
+
+    const gunlukDurum = window.GunlukPratikDurum?.gunlukDurumOku();
+    if (gunlukDurum?.tamamlanan?.ceviri) {
+      window.location.replace("gunun_pratigi.html");
+    } else {
+      seviyeYukle();
+      oturumuBaslat();
+    }
+  </script>
+</body>
+</html>
