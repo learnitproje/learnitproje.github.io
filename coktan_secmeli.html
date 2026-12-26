@@ -3,107 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LearnIt Çoktan Seçmeli: Süreli İngilizce dilbilgisi ve kelime soruları ile anında geri bildirim." />
+  <meta name="theme-color" content="#3b82f6" />
   <title>Günün Pratiği - Çoktan Seçmeli</title>
   <link rel="icon" type="image/png" href="img/image.png" />
 
-  <script>
-    (function temaVeCizgiSenkronla() {
-      const TEMALAR = {
-        aero: "linear-gradient(135deg, #acccf5 0%, #3b82f6 55%, #8f46cf 100%)",
-        yesil: "linear-gradient(135deg, #98e4b4 10%, #34bb66 45%, #0c5e2a 100%)",
-        gunbatimi: "linear-gradient(135deg, #fde047 0%, #f97316 55%, #dc2626 100%)",
-        gece: "linear-gradient(140deg, #b6a6e2 0%, #7549db 50%, #741fa5 100%)"
-      };
-
-      const PROFIL_ANAHTARLARI = [
-        "learnitProfil",
-        "learnitAktifKullanici",
-        "learnitKullanici",
-        "learnitHesap",
-        "aktifKullanici"
-      ];
-
-      let profil = null;
-      for (const anahtar of PROFIL_ANAHTARLARI) {
-        try {
-          const ham = localStorage.getItem(anahtar);
-          if (!ham) continue;
-          const parsed = JSON.parse(ham);
-          if (parsed && typeof parsed === "object") {
-            profil = parsed;
-            break;
-          }
-        } catch {}
-      }
-
-      let tema = "aero";
-      let cizgiler = "yon1";
-
-      try {
-        tema =
-          localStorage.getItem("learnitTema") ||
-          localStorage.getItem("tema") ||
-          profil?.tema ||
-          profil?.theme ||
-          "aero";
-
-        cizgiler =
-          localStorage.getItem("learnitCizgiler") ||
-          localStorage.getItem("learnitCizgi") ||
-          profil?.cizgiler ||
-          profil?.cizgi ||
-          "yon1";
-      } catch {}
-
-      tema = String(tema || "aero").toLowerCase().trim();
-      if (!TEMALAR[tema]) tema = "aero";
-
-      const gradyan = TEMALAR[tema];
-
-      document.documentElement.dataset.tema = tema;
-      document.documentElement.dataset.cizgi = cizgiler;
-      document.documentElement.dataset.cizgiler = cizgiler;
-      document.documentElement.style.setProperty("--aktif-tema-gradyan", gradyan);
-
-      function bodyVeCizgileriUygula() {
-        if (!document.body) return;
-        document.body.dataset.tema = tema;
-        document.body.dataset.cizgi = cizgiler;
-        document.body.dataset.cizgiler = cizgiler;
-        document.body.style.setProperty("--aktif-tema-gradyan", gradyan);
-        document.body.style.backgroundImage = gradyan;
-
-        const cizgiEl = document.querySelector(".arka-plan-cizgiler");
-        if (cizgiEl) {
-          cizgiEl.dataset.tema = tema;
-          cizgiEl.dataset.cizgi = cizgiler;
-          cizgiEl.dataset.cizgiler = cizgiler;
-          cizgiEl.classList.remove("yon1", "yon2", "kapali", "yok");
-          cizgiEl.classList.add(cizgiler);
-          cizgiEl.style.display = (cizgiler === "yok" || cizgiler === "kapali") ? "none" : "";
-        }
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", bodyVeCizgileriUygula);
-      } else {
-        bodyVeCizgileriUygula();
-      }
-
-      window.addEventListener("pageshow", bodyVeCizgileriUygula);
-      window.addEventListener("storage", (e) => {
-        if (
-          e.key === "learnitTema" ||
-          e.key === "tema" ||
-          e.key === "learnitCizgiler" ||
-          e.key === "learnitCizgi"
-        ) {
-          temaVeCizgiSenkronla();
-        }
-      });
-    })();
-  </script>
-
+  <script src="tema_senkron.js"></script>
   <link rel="stylesheet" href="css/arkaplan.css" />
   <link rel="stylesheet" href="css/coktan_secmeli.css" />
 </head>
@@ -136,7 +41,7 @@
       <!-- Başlangıç Ekranı -->
       <div class="giris-alani" id="girisAlani">
         <div class="giris-ikon-kutu" aria-hidden="true">
-          <img src="img/image.png" alt="LearnIt" class="giris-logo-img" />
+          <img src="img/image.png" alt="LearnIt" class="giris-logo-img" width="64" height="64" decoding="async" />
         </div>
         <h2 class="giris-baslik">Günlük Çoktan Seçmeli Test</h2>
         <p class="giris-aciklama">
@@ -241,6 +146,7 @@
   </main>
 
   <script src="sorular.js"></script>
+  <script src="kullanici_sistemi.js"></script>
   <script src="gunluk_pratik_durum.js"></script>
   <script>
     const SORU_SURESI_SN = 60;
@@ -491,6 +397,7 @@
     let seciliIndex = null;
     let cevapOnaylandi = false;
     let kayitlar = [];
+    let oturumBaslangic = Date.now();
     let kalanSaniye = SORU_SURESI_SN;
     let zamanlayiciId = null;
 
@@ -662,6 +569,7 @@
       sorular = havuzdanSorulariAl(aktifSeviye).slice(0, adet);
       mevcutIndex = 0;
       kayitlar = [];
+      oturumBaslangic = Date.now();
 
       document.getElementById("girisAlani").hidden = true;
       document.getElementById("ozetAlani").hidden = true;
@@ -813,7 +721,19 @@
 
     function ozetiGoster() {
       zamanlayiciyiDurdur();
-      window.GunlukPratikDurum?.moduTamamlandiIsaretle("coktan");
+      const dSayi = kayitlar.filter((k) => k.durum === "dogru").length;
+      const ySayi = kayitlar.filter((k) => k.durum === "yanlis").length;
+      const aSayi = kayitlar.filter((k) => k.durum === "atlandi" || k.durum === "sure-bitti").length;
+      const topSayi = sorular.length || 1;
+      window.GunlukPratikDurum?.moduTamamlandiIsaretle("coktan", {
+        seviye: aktifSeviye,
+        dogru: dSayi,
+        yanlis: ySayi,
+        atlanan: aSayi,
+        toplam: sorular.length,
+        basariYuzde: Math.round((dSayi / topSayi) * 100),
+        sureSn: Math.max(1, Math.round((Date.now() - oturumBaslangic) / 1000))
+      });
 
       document.getElementById("ilerlemeDolgu").style.width = "100%";
       document.getElementById("soruAlani").hidden = true;

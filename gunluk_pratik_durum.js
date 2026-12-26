@@ -1,15 +1,6 @@
 (function () {
-  const TEMEL_ANAHTAR = "learnitGunlukPratik";
+  "use strict";
 
-  function bugunTarihiAl() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  }
-
-  (function () {
   const TEMEL_ANAHTAR = "learnitGunlukPratik";
   const PROFIL_ANAHTARLARI = [
     "learnitProfil",
@@ -27,6 +18,23 @@
     return `${y}-${m}-${d}`;
   }
 
+  function anahtarTemizle(deger) {
+    if (window.KullaniciSistemi?.anahtarNormalizeEt) {
+      return window.KullaniciSistemi.anahtarNormalizeEt(deger) || "misafir";
+    }
+    return String(deger || "misafir")
+      .toLocaleLowerCase("tr-TR")
+      .replace(/ı/g, "i")
+      .replace(/ğ/g, "g")
+      .replace(/ü/g, "u")
+      .replace(/ş/g, "s")
+      .replace(/ö/g, "o")
+      .replace(/ç/g, "c")
+      .replace(/[^a-z0-9_-]/g, "_")
+      .replace(/_+/g, "_")
+      .replace(/^_|_$/g, "") || "misafir";
+  }
+
   function aktifProfiliAl() {
     for (const anahtar of PROFIL_ANAHTARLARI) {
       try {
@@ -41,20 +49,26 @@
     return null;
   }
 
-  function aktifKullaniciAnahtariAl() {
+  function aktifKullaniciKisaAnahtarAl() {
+    const aktifHesap = window.KullaniciSistemi?.aktifHesapAl?.();
+    if (aktifHesap?.kullaniciAnahtari) {
+      return aktifHesap.kullaniciAnahtari;
+    }
+
     const profil = aktifProfiliAl();
     const hamKimlik =
-      profil?.id ||
-      profil?.uid ||
-      profil?.email ||
+      profil?.kullaniciAnahtari ||
+      profil?.isim ||
       profil?.kullaniciAdi ||
       profil?.username ||
-      profil?.isim ||
       profil?.ad ||
       "misafir";
 
-    const temiz = String(hamKimlik).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
-    return `${TEMEL_ANAHTAR}_${temiz || "misafir"}`;
+    return anahtarTemizle(hamKimlik);
+  }
+
+  function aktifKullaniciAnahtariAl() {
+    return `${TEMEL_ANAHTAR}_${aktifKullaniciKisaAnahtarAl()}`;
   }
 
   function varsayilanDurum(bugun) {
@@ -97,7 +111,7 @@
     }
   }
 
-  function moduTamamlandiIsaretle(mod) {
+  function moduTamamlandiIsaretle(mod, istatistik = null) {
     const bugun = bugunTarihiAl();
     const anahtar = aktifKullaniciAnahtariAl();
     const durum = gunlukDurumOku();
@@ -106,6 +120,13 @@
     durum.tarih = bugun;
     durum.tamamlanan[mod] = true;
     localStorage.setItem(anahtar, JSON.stringify(durum));
+
+    if (istatistik && window.KullaniciSistemi?.oturumVerisiKaydet) {
+      window.KullaniciSistemi.oturumVerisiKaydet({
+        mod,
+        ...istatistik
+      });
+    }
   }
 
   function kullaniciDurumunuSifirla() {
@@ -115,10 +136,11 @@
 
   window.GunlukPratikDurum = {
     bugunTarihiAl,
+    anahtarTemizle,
+    aktifKullaniciKisaAnahtarAl,
     aktifKullaniciAnahtariAl,
     gunlukDurumOku,
     moduTamamlandiIsaretle,
     kullaniciDurumunuSifirla
   };
-})();
 })();

@@ -3,14 +3,394 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LearnIt Ana Menü: Günlük İngilizce pratiği, okuma metinleri, günlük seri takibi ve güvenli arkadaşlık alanı." />
+  <meta name="theme-color" content="#3b82f6" />
   <title>LearnIt - Ana Menü</title>
   <link rel="icon" type="image/png" href="img/image.png" />
+  <script src="tema_senkron.js"></script>
   <link rel="stylesheet" href="css/arkaplan.css" />
   <link rel="stylesheet" href="css/anamenu.css" />
   <link rel="stylesheet" href="css/gununsozu.css" />
   <link rel="stylesheet" href="css/gunlukseri.css" />
+  <style>
+    .topluluk-btn{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,0.42);background:rgba(255,255,255,0.18);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(12px);transition:transform .15s,background .15s;flex-shrink:0;}
+    .topluluk-btn:hover{background:rgba(255,255,255,0.3);transform:translateY(-2px);}
+    .topluluk-katman{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,0.56);backdrop-filter:blur(8px);z-index:9998;padding:16px;}
+    .topluluk-katman.acik{display:flex;}
+    .topluluk-pencere{width:100%;max-width:620px;max-height:82vh;display:flex;flex-direction:column;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.38);border-radius:26px;color:#fff;backdrop-filter:blur(20px);box-shadow:0 24px 64px rgba(0,0,0,0.34);overflow:hidden;}
+    .topluluk-ust{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid rgba(255,255,255,0.2);}
+    .topluluk-baslik{margin:0;font-size:1.3rem;font-weight:800;}
+    .topluluk-alt{padding:10px 22px 0;font-size:0.84rem;opacity:0.85;margin:0;}
+    .topluluk-liste{padding:14px 22px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;}
+    .topluluk-kart{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.24);}
+    .topluluk-kart.aktif{border-color:#fde047;background:rgba(253,224,71,0.16);}
+    .topluluk-avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .topluluk-avatar img{width:100%;height:100%;object-fit:cover;}
+    .topluluk-bilgi{flex:1;min-width:0;}
+    .topluluk-isim-satir{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1rem;}
+    .topluluk-rozet-ben{font-size:0.7rem;padding:2px 8px;border-radius:999px;background:#fde047;color:#0f172a;font-weight:800;}
+    .topluluk-meta{font-size:0.82rem;opacity:0.88;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .topluluk-seri{font-weight:800;font-size:0.92rem;background:rgba(255,115,0,0.3);border:1px solid rgba(255,165,0,0.5);padding:6px 12px;border-radius:999px;white-space:nowrap;}
+    .duzenle-mini-btn{margin-top:8px;background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:10px;padding:6px 12px;font-size:0.82rem;font-weight:600;cursor:pointer;}
+    .duzenle-mini-btn:hover{background:rgba(255,255,255,0.28);}
+    .ayarlar-rapor-btn{width:100%;margin-top:10px;padding:11px 16px;border-radius:14px;border:1px solid rgba(255,255,255,0.38);background:rgba(255,255,255,0.16);color:#fff;font-family:inherit;font-size:0.92rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+    .ayarlar-rapor-btn:hover{background:rgba(255,255,255,0.26);}
+    .topluluk-btn{position:relative;}
+    .arkadas-bildirim-nokta{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.85);box-sizing:border-box;}
+    .arkadas-bildirim-nokta.gorunur{display:inline-flex;}
+    .arkadas-sekmeler{display:flex;gap:8px;padding:12px 22px 0;flex-wrap:wrap;}
+    .arkadas-sekme-btn{flex:1;min-width:110px;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.12);color:#fff;font-family:inherit;font-size:0.86rem;font-weight:700;cursor:pointer;transition:background .15s;}
+    .arkadas-sekme-btn.aktif{background:rgba(255,255,255,0.92);color:#0f172a;border-color:#fff;}
+    .arkadas-arama{width:calc(100% - 44px);margin:12px 22px 0;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.34);background:rgba(255,255,255,0.14);color:#fff;font-family:inherit;font-size:0.9rem;outline:none;box-sizing:border-box;}
+    .arkadas-arama::placeholder{color:rgba(255,255,255,0.72);}
+    .arkadas-aksiyon-grup{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+    .arkadas-btn{padding:6px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.32);background:rgba(255,255,255,0.18);color:#fff;font-family:inherit;font-size:0.78rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+    .arkadas-btn:hover{background:rgba(255,255,255,0.3);}
+    .arkadas-btn.birincil{background:#fff;color:#0f172a;border-color:#fff;}
+    .arkadas-btn.onay{background:#22c55e;border-color:#4ade80;color:#fff;}
+    .arkadas-btn.red{background:rgba(239,68,68,0.35);border-color:rgba(248,113,113,0.65);color:#fff;}
+    .arkadas-btn.pasif{opacity:0.65;cursor:default;}
+    .sohbet-alani{display:none;flex-direction:column;height:360px;padding:10px 22px 18px;}
+    .sohbet-alani.acik{display:flex;}
+    .sohbet-ust-bar{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.2);}
+    .sohbet-mesajlar{flex:1;overflow-y:auto;padding:12px 2px;display:flex;flex-direction:column;gap:8px;}
+    .mesaj-balon{max-width:78%;padding:9px 13px;border-radius:16px;font-size:0.9rem;line-height:1.4;word-break:break-word;}
+    .mesaj-balon.ben{align-self:flex-end;background:rgba(255,255,255,0.92);color:#0f172a;border-bottom-right-radius:4px;}
+    .mesaj-balon.diger{align-self:flex-start;background:rgba(255,255,255,0.2);color:#fff;border-bottom-left-radius:4px;}
+    .mesaj-zaman{display:block;font-size:0.68rem;opacity:0.68;margin-top:3px;text-align:right;}
+    .sohbet-form{display:flex;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.2);}
+    .sohbet-input{flex:1;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.36);background:rgba(255,255,255,0.16);color:#fff;font-family:inherit;font-size:0.92rem;outline:none;}
+    .sohbet-input::placeholder{color:rgba(255,255,255,0.72);}
+    .arkadas-okunmamis{font-size:0.7rem;padding:2px 7px;border-radius:999px;background:#ef4444;color:#fff;font-weight:800;}
+
+    /* === Ayarlar: 6 Tema Dairesi Taşma Düzeltmesi === */
+    .ayarlar-pencere {
+      width: min(460px, 94vw) !important;
+      max-width: 94vw !important;
+      box-sizing: border-box !important;
+      overflow-x: hidden !important;
+    }
+    .ayarlar-satir {
+      display: flex !important;
+      align-items: center !important;
+      gap: 12px !important;
+      flex-wrap: wrap !important;
+    }
+    .tema-secenekleri {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 10px !important;
+      max-width: 100% !important;
+    }
+    .tema-daire {
+      width: 34px !important;
+      height: 34px !important;
+      flex-shrink: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    /* === Arkadaşlar: 3 Sütunlu Koyu Blurlu Tasarım === */
+    .topluluk-katman {
+      position: fixed !important;
+      inset: 0 !important;
+      display: none !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: rgba(8, 12, 24, 0.72) !important;
+      backdrop-filter: blur(18px) saturate(135%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+      z-index: 9998 !important;
+      padding: 18px !important;
+    }
+    .topluluk-katman.acik {
+      display: flex !important;
+    }
+    .arkadas-panel {
+      position: relative;
+      width: min(1060px, 96vw);
+      height: min(640px, 86vh);
+      display: flex;
+      flex-direction: column;
+      border-radius: 28px;
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.28));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      color: #fff;
+      overflow: hidden;
+    }
+    .arkadas-ust-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: center;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.28);
+      min-height: 74px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .arkadas-kapat-btn {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      transition: background .15s, transform .15s;
+    }
+    .arkadas-kapat-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .arkadas-sutun-baslik-sarici {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      padding: 12px 10px;
+      box-sizing: border-box;
+    }
+    .arkadas-sutun-baslik-sarici:not(:last-child) {
+      border-right: 1.5px solid rgba(255, 255, 255, 0.28);
+    }
+    .arkadas-pill-baslik {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      font-size: 1.08rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      white-space: nowrap;
+    }
+    .arkadas-pill-sayi {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.12);
+      color: #0f172a;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .arkadas-govde-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      min-height: 0;
+    }
+    .arkadas-sutun {
+      display: flex;
+      flex-direction: column;
+      padding: 18px 16px;
+      overflow-y: auto;
+      min-height: 0;
+      gap: 12px;
+    }
+    .arkadas-sutun:not(:last-child) {
+      border-right: 1.5px solid rgba(255, 255, 255, 0.28);
+    }
+    .arkadas-bos-durum {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 10px;
+      gap: 14px;
+      opacity: 0.92;
+    }
+    .arkadas-bos-metin {
+      font-size: 1.18rem;
+      font-weight: 800;
+      font-style: italic;
+      line-height: 1.35;
+      margin: 0;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+    }
+    .arkadas-oge-kart {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      transition: background .15s, transform .15s;
+    }
+    .arkadas-oge-kart:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .arkadas-avatar-yuvarlak {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .arkadas-avatar-yuvarlak img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .arkadas-oge-sag {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .arkadas-oge-isim {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .arkadas-istek-soru {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      line-height: 1.3;
+    }
+    .arkadas-sohbet-pill {
+      align-self: flex-start;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .arkadas-sohbet-pill:hover {
+      background: #fff;
+      color: #0f172a;
+    }
+    .arkadas-sil-mini {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+    }
+    .arkadas-sil-mini:hover {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.25);
+    }
+    .arkadas-istek-butonlar {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .istek-btn-hayir {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2px solid #f87171;
+      background: #ef4444;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .istek-btn-hayir:hover { background: #dc2626; }
+    .istek-btn-evet {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2px solid #4ade80;
+      background: #22c55e;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .istek-btn-evet:hover { background: #16a34a; }
+    .arkadas-arama-kutu {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.36);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .arkadas-arama-kutu::placeholder { color: rgba(255, 255, 255, 0.72); }
+    .arkadas-arama-kutu:focus { border-color: #fff; background: rgba(255, 255, 255, 0.22); }
+    .arkadas-ekle-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      align-self: flex-start;
+    }
+    .arkadas-ekle-btn:hover { background: #fff; transform: translateY(-1px); }
+    .arkadas-alt-bilgi {
+      font-size: 0.76rem;
+      opacity: 0.85;
+    }
+    .arkadas-sohbet-overlay {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding: 16px 22px 20px;
+      min-height: 0;
+    }
+    .arkadas-sohbet-overlay.acik {
+      display: flex;
+    }
+    @media (max-width: 820px) {
+      .arkadas-panel { height: 90vh; }
+      .arkadas-ust-grid { grid-template-columns: 1fr; display: none; }
+      .arkadas-govde-grid { grid-template-columns: 1fr; overflow-y: auto; }
+      .arkadas-sutun { border-right: none !important; border-bottom: 1.5px solid rgba(255,255,255,0.24); overflow-y: visible; }
+    }
+
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  </style>
 </head>
 <body>
+  <main><h1 class="sr-only">LearnIt Ana Menü</h1>
   <section class="ana-menu-ekrani" id="anaMenuEkrani" aria-label="Ana Menü">
     <button
       type="button"
@@ -130,11 +510,11 @@
     </button>
   </div>
   </section>
+  </main>
 <button
   type="button"
   class="okuma-pratigi-kart"
   id="okumaPratigiKart"
-  onclick="window.location.href='okuma_pratigi.html'"
   aria-label="Okuma Pratiği"
 >
   <div class="okuma-ikon-kapsayici" aria-hidden="true">
@@ -253,6 +633,7 @@
             >
               Fotoğrafı Değiştir
             </button>
+            <button type="button" class="duzenle-mini-btn" onclick="profilFotoKaldir()">Fotoğrafı Kaldır</button>
           </div>
 
           <div class="duzenle-seviye-blok">
@@ -340,6 +721,23 @@
 
     <button
       type="button"
+      class="topluluk-btn"
+      id="toplulukBtn"
+      onclick="toplulukAc()"
+      aria-label="Arkadaşlar"
+      title="Arkadaşlar"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+      <span class="arkadas-bildirim-nokta" id="arkadasBildirimNokta">0</span>
+    </button>
+
+    <button
+      type="button"
       class="ayarlar-yuvarlak-btn"
       id="ayarlarBtn"
       onclick="ayarlarAc()"
@@ -364,7 +762,7 @@
     onclick="ayarlarDisinaTiklandi(event)"
   >
   
-    <div class="ayarlar-pencere" role="dialog" aria-modal="true" aria-labelledby="ayarlarBaslik">
+    <div class="ayarlar-pencere">
       <div class="ayarlar-ust">
         <button type="button" class="ayarlar-geri-btn" onclick="ayarlarKapat()" aria-label="Geri">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -415,6 +813,30 @@
               aria-label="Koyu Mor Mavi Tema"
               title="Koyu Mor - Koyu Mavi Tema"
             ></button>
+            <button
+              type="button"
+              class="tema-daire tema-daire-okyanus"
+              data-tema="okyanus"
+              onclick="temaSec('okyanus')"
+              aria-label="Okyanus Teması"
+              title="Okyanus Teması (Turkuaz - Deniz Mavisi)"
+            ></button>
+            <button
+              type="button"
+              class="tema-daire tema-daire-gul"
+              data-tema="gul"
+              onclick="temaSec('gul')"
+              aria-label="Gül Kuvars Teması"
+              title="Gül Kuvars Teması (Mercan - Bordo - Mor)"
+            ></button>
+            <button
+              type="button"
+              class="tema-daire tema-daire-aurora"
+              data-tema="aurora"
+              onclick="temaSec('aurora')"
+              aria-label="Aurora Teması"
+              title="Aurora Teması (Gece Laciverti - Zümrüt - İndigo)"
+            ></button>
           </div>
         </div>
           <div class="ayarlar-satir">
@@ -455,6 +877,10 @@
           </div>
         </div>
       </div>
+       <button type="button" class="ayarlar-rapor-btn" onclick="window.KullaniciSistemi.csvDisaAktar(true)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        <span>Gelişim Raporu İndir (CSV)</span>
+      </button>
        <button type="button" class="ayarlar-cikis-btn" id="ayarlarCikisBtn" onclick="cikisOnayAc()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -489,7 +915,7 @@
       </h3>
 
       <p class="cikis-onay-aciklama">
-        Mevcut profiliniz sıfırlanacak ve Hoş Geldiniz ekranına yönlendirileceksiniz.
+        Hesabınız, gün seriniz ve ilerlemeniz kaydedilecek. İstediğiniz zaman tekrar giriş yapabilirsiniz.
       </p>
 
       <div class="cikis-onay-butonlar">
@@ -511,6 +937,60 @@
       </div>
     </div>
   </div>
+  <!-- Arkadaşlar & Sohbet Penceresi (3 Sütunlu Koyu Blurlu Tasarım) -->
+  <div class="topluluk-katman" id="toplulukKatmani" role="dialog" aria-modal="true" aria-label="Arkadaşlar" aria-hidden="true" onclick="if(event.target.id==='toplulukKatmani') toplulukKapat()">
+    <div class="arkadas-panel">
+      <div class="arkadas-ust-grid" id="arkadasUstGrid">
+        <button type="button" class="arkadas-kapat-btn" onclick="toplulukKapat()" aria-label="Kapat">&times;</button>
+
+        <div class="arkadas-sutun-baslik-sarici">
+          <div class="arkadas-pill-baslik">
+            <span>Arkadaşlar</span>
+            <span class="arkadas-pill-sayi" id="sayiArkadas">0</span>
+          </div>
+        </div>
+
+        <div class="arkadas-sutun-baslik-sarici">
+          <div class="arkadas-pill-baslik">
+            <span>İstekler</span>
+            <span class="arkadas-pill-sayi" id="sayiIstek">0</span>
+          </div>
+        </div>
+
+        <div class="arkadas-sutun-baslik-sarici">
+          <div class="arkadas-pill-baslik">
+            <span>Arkadaş Ekle</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arkadas-govde-grid" id="arkadasGovdeGrid">
+        <div class="arkadas-sutun" id="sutunArkadaslar"></div>
+        <div class="arkadas-sutun" id="sutunIstekler"></div>
+        <div class="arkadas-sutun" id="sutunKesfet">
+          <input type="text" class="arkadas-arama-kutu" id="arkadasAramaInput" placeholder="Kullanıcı adı ara..." oninput="arkadasListesiniCiz()" />
+          <div id="kesfetListeAlani" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+
+      <div class="arkadas-sohbet-overlay" id="sohbetAlani">
+        <div class="sohbet-ust-bar">
+          <button type="button" class="arkadas-btn" onclick="sohbetKapat()">← Geri</button>
+          <strong id="sohbetKisiAdi" style="font-size:1.08rem;">-</strong>
+          <button type="button" class="arkadas-btn pasif" style="margin-left:auto;" onclick="birlikteCozYakinda()">Parti / Birlikte Çöz (Yakında)</button>
+        </div>
+        <div class="sohbet-mesajlar" id="sohbetMesajlar"></div>
+        <p id="sohbetUyari" style="display:none;margin:6px 0 2px;padding:7px 12px;border-radius:10px;background:rgba(239,68,68,0.28);border:1px solid rgba(248,113,113,0.6);color:#fee2e2;font-size:0.82rem;font-weight:700;" role="alert"></p>
+        <form class="sohbet-form" onsubmit="sohbetMesajGonder(event)">
+          <input type="text" class="sohbet-input" id="sohbetMesajInput" placeholder="Mesajını yaz..." maxlength="400" autocomplete="off" />
+          <button type="submit" class="arkadas-btn birincil">Gönder</button>
+        </form>
+      </div>
+    </div>
+  </div>
+<script src="guvenlik_filtresi.js"></script>
+<script src="kullanici_sistemi.js"></script>
+<script src="gunluk_pratik_durum.js"></script>
 <script>
 function seriSayfasinaGit() {
   window.location.href = "pratik_seri.html";
@@ -650,10 +1130,7 @@ function haftalikSeriKutlamasiKontrol(seri, daireler) {
   }, 1150);
 }
 
-  function temaSec(temaAdi) {
-      const gecerliTemalar = ["aero", "yesil", "gunbatimi", "gece"];
-      const secilenTema = gecerliTemalar.includes(temaAdi) ? temaAdi : "aero";
-  }
+
   function cikisOnayAc() {
       const katman = document.getElementById("cikisOnayKatmani");
       if (!katman) return;
@@ -675,36 +1152,35 @@ function haftalikSeriKutlamasiKontrol(seri, daireler) {
     }
 
     function cikisiOnayla() {
-  try {
-    [
-      "learnitProfil",
-      "learnitSeri",
-      "learnitBugunPratikTamam",
-      "learnitTema",
-      "learnitCizgiler"
-    ].forEach((anahtar) => localStorage.removeItem(anahtar));
-  } catch (err) {
-    console.warn("Çıkış temizliği sırasında hata oluştu:", err);
-  }
-  window.location.replace("index.html");
-}
-
-    // Ayarlar içindeki Çıkış Yap butonuna tıklandığında onay penceresini aç
-    document.getElementById("ayarlarCikisBtn")?.addEventListener("click", cikisOnayAc);
-  function temaSec(temaAdi) {
-      const gecerliTemalar = ["aero", "yesil", "gunbatimi"];
+      try {
+        window.KullaniciSistemi?.cikisYap();
+      } catch (err) {
+        console.warn("Çıkış sırasında hata oluştu:", err);
+      }
+      window.location.replace("index.html");
+    }
+    function temaSec(temaAdi) {
+      const gecerliTemalar = ["aero", "yesil", "gunbatimi", "gece", "okyanus", "gul", "aurora"];
       const secilenTema = gecerliTemalar.includes(temaAdi) ? temaAdi : "aero";
 
       document.querySelectorAll(".tema-daire").forEach((daire) => {
         daire.classList.toggle("secili", daire.dataset.tema === secilenTema);
       });
 
-      document.body.dataset.tema = secilenTema;
+      if (window.LearnItTema?.kaydetVeUygula) {
+        window.LearnItTema.kaydetVeUygula(secilenTema);
+      } else {
+        document.documentElement.dataset.tema = secilenTema;
+        document.body.dataset.tema = secilenTema;
+        localStorage.setItem("learnitTema", secilenTema);
+      }
 
       try {
-        localStorage.setItem("learnitTema", secilenTema);
+        if (window.KullaniciSistemi?.aktifHesapAl()) {
+          window.KullaniciSistemi.profilGuncelle({ tema: secilenTema });
+        }
       } catch (err) {
-        console.warn("Tema kaydedilemedi:", err);
+        console.warn("Tema hesaba kaydedilemedi:", err);
       }
     }
 
@@ -712,54 +1188,11 @@ function haftalikSeriKutlamasiKontrol(seri, daireler) {
       let kayitliTema = "aero";
       try {
         kayitliTema = localStorage.getItem("learnitTema") || "aero";
-      } catch (err) {
+      } catch {
         kayitliTema = "aero";
       }
       temaSec(kayitliTema);
     }
-    function cizgiSec(mod) {
-      const gecerliModlar = ["yon1", "yon2", "kapali"];
-      const secilenMod = gecerliModlar.includes(mod) ? mod : "yon1";
-
-      document.querySelectorAll(".cizgi-daire").forEach((daire) => {
-        daire.classList.toggle("secili", daire.dataset.cizgi === secilenMod);
-      });
-
-      document.body.dataset.cizgi = secilenMod;
-
-      try {
-        localStorage.setItem("learnitCizgiler", secilenMod);
-      } catch (err) {
-        console.warn("Çizgi ayarı kaydedilemedi:", err);
-      }
-    }
-
-    function kayitliCizgiyiYukle() {
-      let kayitliMod = "yon1";
-      try {
-        kayitliMod = localStorage.getItem("learnitCizgiler") || "yon1";
-      } catch (err) {
-        kayitliMod = "yon1";
-      }
-      cizgiSec(kayitliMod);
-    }
-  function temaSec(temaAdi) {
-  document.querySelectorAll(".tema-daire").forEach((daire) => {
-    daire.classList.toggle("secili", daire.dataset.tema === temaAdi);
-  });
-
-  document.body.dataset.tema = temaAdi;
-  try {
-    localStorage.setItem("learnitTema", temaAdi);
-  } catch (err) {
-    console.warn("Tema kaydedilemedi:", err);
-  }
-}
-
-function kayitliTemayiYukle() {
-  const kayitliTema = localStorage.getItem("learnitTema") || "aero";
-  temaSec(kayitliTema);
-}
     function ayarlarAc() {
       const katman = document.getElementById("ayarlarKatmani");
       if (!katman) {
@@ -781,6 +1214,9 @@ function kayitliTemayiYukle() {
 
       try {
         localStorage.setItem("learnitCizgiler", secilenMod);
+        if (window.KullaniciSistemi?.aktifHesapAl()) {
+          window.KullaniciSistemi.profilGuncelle({ cizgiler: secilenMod });
+        }
       } catch (err) {
         console.warn("Çizgi ayarı kaydedilemedi:", err);
       }
@@ -902,9 +1338,18 @@ function kayitliTemayiYukle() {
       </svg>
     `;
 
+    function guvenliFoto(url) {
+      return window.KullaniciSistemi?.guvenliFotoUrl ? window.KullaniciSistemi.guvenliFotoUrl(url) : "";
+    }
+
     function avatarIceriginiUygula(hedefKutu, fotoVerisi, ikonBoyutu = 36) {
-      if (fotoVerisi) {
-        hedefKutu.innerHTML = `<img src="${fotoVerisi}" alt="Profil Fotoğrafı" />`;
+      const temizFoto = guvenliFoto(fotoVerisi);
+      if (temizFoto) {
+        const img = document.createElement("img");
+        img.src = temizFoto;
+        img.alt = "Profil Fotoğrafı";
+        hedefKutu.innerHTML = "";
+        hedefKutu.appendChild(img);
       } else {
         hedefKutu.innerHTML = varsayilanAvatarSvg.replace('width="36" height="36"', `width="${ikonBoyutu}" height="${ikonBoyutu}"`);
       }
@@ -913,7 +1358,7 @@ function kayitliTemayiYukle() {
     function profilKartiniGuncelle(veri) {
       const seviye = seviyeBilgileri[veri.seviye] || { ad: veri.seviye || "-", svg: "" };
       document.getElementById("profilIsim").textContent = veri.isim || "-";
-      document.getElementById("profilCinsiyet").textContent = veri.cinsiyet || "-";
+      document.getElementById("profilCinsiyet").textContent = veri.durum || veri.konum || veri.hakkimda || veri.cinsiyet || "-";
       document.getElementById("profilSeviyeSekil").innerHTML = seviye.svg;
       document.getElementById("profilSeviyeAd").textContent = seviye.ad;
 
@@ -938,8 +1383,9 @@ function kayitliTemayiYukle() {
         </span>
       `;
 
-      if (fotoVerisi) {
-        daire.innerHTML = `<img src="${fotoVerisi}" alt="Profil Fotoğrafı" />${rozet}`;
+      const temizFoto = guvenliFoto(fotoVerisi);
+      if (temizFoto) {
+        daire.innerHTML = `<img src="${temizFoto}" alt="Profil Fotoğrafı" width="58" height="58" decoding="async" />${rozet}`;
       } else {
         daire.innerHTML = `
           <svg width="58" height="58" viewBox="0 0 24 24" fill="currentColor">
@@ -1060,14 +1506,14 @@ function kayitliTemayiYukle() {
         konum: document.getElementById("duzenleKonum").value.trim()
       };
 
-      try {
-        localStorage.setItem("learnitProfil", JSON.stringify(guncelProfil));
-      } catch (err) {
-        console.error("Profil kaydedilemedi:", err);
+      const sonuc = window.KullaniciSistemi?.profilGuncelle(guncelProfil);
+      if (sonuc && !sonuc.ok) {
+        alert(sonuc.mesaj);
+        return;
       }
 
-      aktifProfil = guncelProfil;
-      profilKartiniGuncelle(guncelProfil);
+      aktifProfil = sonuc?.hesap || guncelProfil;
+      profilKartiniGuncelle(aktifProfil);
       profilDuzenleKapat();
     }
 
@@ -1075,15 +1521,22 @@ function kayitliTemayiYukle() {
       if (event.key === "Escape") {
         profilDuzenleKapat();
         ayarlarKapat();
+        cikisOnayKapat();
+        toplulukKapat();
       }
     });
       window.addEventListener("DOMContentLoaded", async () => {
       gununSozunuYukle();
       kayitliTemayiYukle();
       kayitliCizgiyiYukle();
+      const aktifHesap = window.KullaniciSistemi?.aktifHesapAl?.();
       gunlukSeriGuncelle();
 
-      document.getElementById("gununPratigiKart")?.addEventListener("click", gununPratigineGit);
+      if (aktifHesap) {
+        aktifProfil = aktifHesap;
+        profilKartiniGuncelle(aktifHesap);
+        return;
+      }
 
       const kayitliHam = localStorage.getItem("learnitProfil");
       if (!kayitliHam) {
@@ -1113,13 +1566,10 @@ function kayitliTemayiYukle() {
         console.error("Profil verisi okunamadı:", err);
         window.location.replace("index.html");
       }
-     function gununPratigineGit() {
+          });   
+function gununPratigineGit() {
   window.location.href = "gunun_pratigi.html";
 }
-          });   
-document.getElementById("gununPratigiKart")?.addEventListener("click", () => {
-  window.location.href = "gunun_pratigi.html";
-});
 function okumaKartiniHizala() {
   const okumaKart = document.getElementById("okumaPratigiKart");
   const pratikKart =
@@ -1158,7 +1608,253 @@ function okumaBugunTarihiYerel() {
   return `${y}-${m}-${day}`;
 }
 
+function toplulukEsc(str) {
+  return String(str ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+let aktifSohbetKisiId = null;
+
+const UZGUN_YUZ_SVG = `
+<svg width="96" height="96" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+  <circle cx="50" cy="50" r="42" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.95)" stroke-width="4.5"/>
+  <!-- Hafif eğik üzgün kaşlar -->
+  <path d="M27 36C31 31 37 30 41 33" stroke="rgba(255,255,255,0.92)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M73 36C69 31 63 30 59 33" stroke="rgba(255,255,255,0.92)" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- Belirgin, parlak gözler -->
+  <circle cx="35" cy="46" r="5.2" fill="rgba(255,255,255,0.96)"/>
+  <circle cx="65" cy="46" r="5.2" fill="rgba(255,255,255,0.96)"/>
+  <circle cx="33.5" cy="44.2" r="1.7" fill="rgba(15,23,42,0.55)"/>
+  <circle cx="63.5" cy="44.2" r="1.7" fill="rgba(15,23,42,0.55)"/>
+  <!-- Kavisli üzgün ağız -->
+  <path d="M34 71C40 61 60 61 66 71" stroke="rgba(255,255,255,0.95)" stroke-width="4.2" stroke-linecap="round"/>
+</svg>`;
+
+function arkadasBildirimGuncelle() {
+  const nokta = document.getElementById("arkadasBildirimNokta");
+  if (!nokta || !window.KullaniciSistemi?.arkadasOzetiAl) return;
+  const ozet = window.KullaniciSistemi.arkadasOzetiAl();
+  const sayi = ozet.toplamBildirim || 0;
+  nokta.textContent = sayi > 9 ? "9+" : String(sayi);
+  nokta.classList.toggle("gorunur", sayi > 0);
+}
+
+function arkadasAvatarHtml(foto) {
+  if (foto) return `<img src="${foto}" alt="Avatar" width="48" height="48" decoding="async" />`;
+  return `<svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(255,255,255,0.92)"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/></svg>`;
+}
+
+function arkadasListesiniCiz() {
+  if (!window.KullaniciSistemi?.arkadasOzetiAl) return;
+  const ozet = window.KullaniciSistemi.arkadasOzetiAl();
+
+  const sayiArkEl = document.getElementById("sayiArkadas");
+  const sayiIstEl = document.getElementById("sayiIstek");
+  if (sayiArkEl) sayiArkEl.textContent = ozet.arkadaslar.length;
+  if (sayiIstEl) sayiIstEl.textContent = ozet.gelenIstekler.length;
+  arkadasBildirimGuncelle();
+
+  // 1) ARKADAŞLAR SÜTUNU
+  const arkSutun = document.getElementById("sutunArkadaslar");
+  if (arkSutun) {
+    if (!ozet.arkadaslar.length) {
+      arkSutun.innerHTML = `
+        <div class="arkadas-bos-durum">
+          ${UZGUN_YUZ_SVG}
+          <p class="arkadas-bos-metin">Henüz arkadaş<br/>eklemedin...</p>
+        </div>`;
+    } else {
+      arkSutun.innerHTML = ozet.arkadaslar.map((k) => {
+        const sevAd = seviyeBilgileri[k.seviye]?.ad || k.seviye;
+        const badge = k.okunmamis > 0 ? `<span class="arkadas-okunmamis">${k.okunmamis}</span>` : "";
+        return `
+          <div class="arkadas-oge-kart">
+            <div class="arkadas-avatar-yuvarlak">${arkadasAvatarHtml(k.foto)}</div>
+            <div class="arkadas-oge-sag">
+              <div class="arkadas-oge-isim"><span>${toplulukEsc(k.isim)}</span>${badge}</div>
+              <div class="arkadas-alt-bilgi">${toplulukEsc(sevAd)} · 🔥 ${k.seri} Gün</div>
+              <button type="button" class="arkadas-sohbet-pill" data-sohbet="${toplulukEsc(k.id)}" data-ad="${toplulukEsc(k.isim)}">Sohbet et →</button>
+            </div>
+            <button type="button" class="arkadas-sil-mini" data-cikar="${toplulukEsc(k.id)}" title="Arkadaşlıktan çıkar">&times;</button>
+          </div>`;
+      }).join("");
+    }
+  }
+
+  // 2) İSTEKLER SÜTUNU
+  const istSutun = document.getElementById("sutunIstekler");
+  if (istSutun) {
+    const gelenHtml = ozet.gelenIstekler.map((k) => `
+      <div class="arkadas-oge-kart">
+        <div class="arkadas-avatar-yuvarlak">${arkadasAvatarHtml(k.foto)}</div>
+        <div class="arkadas-oge-sag">
+          <div class="arkadas-oge-isim"><span>${toplulukEsc(k.isim)}</span></div>
+          <div class="arkadas-istek-soru">Bu kullanıcıyı arkadaşın olarak eklemek istiyor musun?</div>
+          <div class="arkadas-istek-butonlar">
+            <button type="button" class="istek-btn-hayir" data-red="${toplulukEsc(k.id)}">Hayır &times;</button>
+            <button type="button" class="istek-btn-evet" data-kabul="${toplulukEsc(k.id)}">Evet &#10003;</button>
+          </div>
+        </div>
+      </div>`).join("");
+
+    const gidenHtml = ozet.gidenIstekler.map((k) => `
+      <div class="arkadas-oge-kart" style="opacity:0.82;">
+        <div class="arkadas-avatar-yuvarlak">${arkadasAvatarHtml(k.foto)}</div>
+        <div class="arkadas-oge-sag">
+          <div class="arkadas-oge-isim"><span>${toplulukEsc(k.isim)}</span></div>
+          <div class="arkadas-alt-bilgi">İstek gönderildi · Beklemede</div>
+        </div>
+      </div>`).join("");
+
+    if (!gelenHtml && !gidenHtml) {
+      istSutun.innerHTML = `
+        <div class="arkadas-bos-durum">
+          <p class="arkadas-bos-metin" style="font-style:normal;font-size:1.3rem;">Henüz isteğin<br/>yok...</p>
+        </div>`;
+    } else {
+      istSutun.innerHTML = gelenHtml + gidenHtml;
+    }
+  }
+
+  // 3) ARKADAŞ EKLE SÜTUNU
+  const kesfetAlani = document.getElementById("kesfetListeAlani");
+  if (kesfetAlani) {
+    const arama = (document.getElementById("arkadasAramaInput")?.value || "").trim().toLocaleLowerCase("tr-TR");
+    const filtrelenen = ozet.digerleri.filter((k) => !arama || k.isim.toLocaleLowerCase("tr-TR").includes(arama));
+    if (!filtrelenen.length) {
+      kesfetAlani.innerHTML = `
+        <div class="arkadas-bos-durum" style="padding:36px 8px;">
+          <p class="arkadas-bos-metin" style="font-size:0.98rem;font-style:normal;opacity:0.85;">Eklenebilecek kullanıcı bulunamadı.</p>
+        </div>`;
+    } else {
+      kesfetAlani.innerHTML = filtrelenen.map((k) => {
+        const sevAd = seviyeBilgileri[k.seviye]?.ad || k.seviye;
+        return `
+          <div class="arkadas-oge-kart">
+            <div class="arkadas-avatar-yuvarlak">${arkadasAvatarHtml(k.foto)}</div>
+            <div class="arkadas-oge-sag">
+              <div class="arkadas-oge-isim"><span>${toplulukEsc(k.isim)}</span></div>
+              <div class="arkadas-alt-bilgi">${toplulukEsc(sevAd)} · 🔥 ${k.seri} Gün</div>
+              <button type="button" class="arkadas-ekle-btn" data-ekle="${toplulukEsc(k.id)}">+ İstek Gönder</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+  }
+
+  // Event bağlama (güvenli — inline onclick yok)
+  const panel = document.querySelector(".arkadas-panel");
+  if (!panel) return;
+  panel.querySelectorAll("[data-ekle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      window.KullaniciSistemi.arkadaslikIstegiGonder(btn.dataset.ekle);
+      arkadasListesiniCiz();
+    });
+  });
+  panel.querySelectorAll("[data-kabul]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      window.KullaniciSistemi.arkadaslikIsteginiYanitla(btn.dataset.kabul, true);
+      arkadasListesiniCiz();
+    });
+  });
+  panel.querySelectorAll("[data-red]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      window.KullaniciSistemi.arkadaslikIsteginiYanitla(btn.dataset.red, false);
+      arkadasListesiniCiz();
+    });
+  });
+  panel.querySelectorAll("[data-cikar]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      window.KullaniciSistemi.arkadasCikar(btn.dataset.cikar);
+      arkadasListesiniCiz();
+    });
+  });
+  panel.querySelectorAll("[data-sohbet]").forEach((btn) => {
+    btn.addEventListener("click", () => sohbetAc(btn.dataset.sohbet, btn.dataset.ad));
+  });
+}
+
+function sohbetAc(hedefId, kisiAdi) {
+  aktifSohbetKisiId = hedefId;
+  document.getElementById("sohbetKisiAdi").textContent = kisiAdi;
+  document.getElementById("arkadasUstGrid").style.display = "none";
+  document.getElementById("arkadasGovdeGrid").style.display = "none";
+  document.getElementById("sohbetAlani").classList.add("acik");
+  sohbetMesajlariniCiz();
+  document.getElementById("sohbetMesajInput")?.focus();
+}
+
+function sohbetKapat() {
+  aktifSohbetKisiId = null;
+  document.getElementById("sohbetAlani").classList.remove("acik");
+  document.getElementById("arkadasUstGrid").style.display = "";
+  document.getElementById("arkadasGovdeGrid").style.display = "";
+  arkadasListesiniCiz();
+}
+
+function sohbetMesajlariniCiz() {
+  const alan = document.getElementById("sohbetMesajlar");
+  if (!alan || !aktifSohbetKisiId) return;
+  const mesajlar = window.KullaniciSistemi.mesajlariGetir(aktifSohbetKisiId);
+  if (!mesajlar.length) {
+    alan.innerHTML = `<p style="opacity:0.78;text-align:center;margin:auto;">Henüz mesaj yok. İlk mesajı sen gönder!</p>`;
+  } else {
+    alan.innerHTML = mesajlar.map((m) => {
+      const saat = new Date(m.tarih).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      return `<div class="mesaj-balon ${m.benimMi ? "ben" : "diger"}">${toplulukEsc(m.metin)}<span class="mesaj-zaman">${saat}</span></div>`;
+    }).join("");
+    alan.scrollTop = alan.scrollHeight;
+  }
+  arkadasBildirimGuncelle();
+}
+
+function sohbetMesajGonder(event) {
+  event.preventDefault();
+  if (!aktifSohbetKisiId) return;
+  const input = document.getElementById("sohbetMesajInput");
+  const metin = input.value.trim();
+  if (!metin) return;
+  const uyari = document.getElementById("sohbetUyari");
+  const res = window.KullaniciSistemi.mesajGonder(aktifSohbetKisiId, metin);
+  if (res.ok) {
+    if (uyari) uyari.style.display = "none";
+    input.value = "";
+    sohbetMesajlariniCiz();
+  } else if (uyari) {
+    uyari.textContent = res.mesaj || "Mesaj gönderilemedi.";
+    uyari.style.display = "block";
+    setTimeout(() => { uyari.style.display = "none"; }, 3500);
+  }
+}
+
+function birlikteCozYakinda() {
+  alert("Oda koduyla birlikte soru çözme (Parti Oluştur) modu bir sonraki aşamada Firebase ile eklenecektir!");
+}
+
+function toplulukAc() {
+  const katman = document.getElementById("toplulukKatmani");
+  if (!katman) return;
+  sohbetKapat();
+  katman.classList.add("acik");
+  katman.setAttribute("aria-hidden", "false");
+}
+
+function toplulukKapat() {
+  const katman = document.getElementById("toplulukKatmani");
+  if (!katman) return;
+  katman.classList.remove("acik");
+  katman.setAttribute("aria-hidden", "true");
+  aktifSohbetKisiId = null;
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  arkadasBildirimGuncelle();
+});
+window.addEventListener("pageshow", arkadasBildirimGuncelle);
+
 function aktifHesapAnahtari() {
+  if (window.GunlukPratikDurum?.aktifKullaniciKisaAnahtarAl) {
+    return window.GunlukPratikDurum.aktifKullaniciKisaAnahtarAl();
+  }
   const anahtarlar = [
     "LearnitProfil",
     "learnitProfil",
@@ -1255,12 +1951,64 @@ function okumaKartDurumunuSenkronla() {
 
   const durumSatir = document.createElement("div");
   durumSatir.className = "okuma-durum-satir";
-  durumSatir.textContent = "Metinlere Git → (Bugün Tamamlandı)";
+  durumSatir.textContent = "Bugün Tamamlandı ✓";
   kart.appendChild(durumSatir);
 }
 
 document.addEventListener("DOMContentLoaded", okumaKartDurumunuSenkronla);
 window.addEventListener("pageshow", okumaKartDurumunuSenkronla);
+
+function gununPratigiKartDurumunuSenkronla() {
+  const kart = document.getElementById("gununPratigiKart");
+  if (!kart) return;
+
+  const durum = window.GunlukPratikDurum?.gunlukDurumOku();
+  const tamam =
+    durum?.tarih === okumaBugunTarihiYerel() &&
+    Boolean(durum.tamamlanan?.ceviri) &&
+    Boolean(durum.tamamlanan?.coktan) &&
+    Boolean(durum.tamamlanan?.bosluk);
+
+  kart.classList.remove("tamamlandi", "kilitli");
+  kart.setAttribute("aria-disabled", String(tamam));
+  kart.setAttribute("tabindex", tamam ? "-1" : "0");
+  kart.disabled = tamam;
+  kart.querySelector(".gunluk-tik-rozet")?.remove();
+  kart.querySelector(".gunluk-durum-satir")?.remove();
+
+  if (!tamam) return;
+
+  kart.classList.add("tamamlandi", "kilitli");
+
+  const rozet = document.createElement("span");
+  rozet.className = "gunluk-tik-rozet";
+  rozet.setAttribute("aria-hidden", "true");
+  rozet.innerHTML = `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  `;
+  kart.appendChild(rozet);
+
+  const durumSatir = document.createElement("div");
+  durumSatir.className = "gunluk-durum-satir";
+  durumSatir.textContent = "3/3 Alıştırma Tamamlandı (Bugün Kilitli)";
+  kart.appendChild(durumSatir);
+}
+
+document.addEventListener("DOMContentLoaded", gununPratigiKartDurumunuSenkronla);
+window.addEventListener("pageshow", gununPratigiKartDurumunuSenkronla);
+
+document.getElementById("gununPratigiKart")?.addEventListener("click", (event) => {
+  const kart = event.currentTarget;
+  if (kart.disabled || kart.getAttribute("aria-disabled") === "true") {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
+  gununPratigineGit();
+});
+
 document.getElementById("okumaPratigiKart")?.addEventListener("click", (e) => {
   const kart = e.currentTarget;
   if (kart.classList.contains("kilitli") || kart.getAttribute("aria-disabled") === "true") {

@@ -3,50 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LearnIt Günün Pratiği: Seviyene uygun çoktan seçmeli, boşluk doldurma ve kelime çevirisi alıştırmaları." />
+  <meta name="theme-color" content="#3b82f6" />
   <title>Günün Pratiği</title>
   <link rel="icon" type="image/png" href="img/image.png" />
 
-  <script>
-    (function temaVeCizgiSenkronla() {
-      const TEMALAR = {
-        aero: "linear-gradient(135deg, #acccf5 0%, #3b82f6 55%, #8f46cf 100%)",
-        yesil: "linear-gradient(135deg, #98e4b4 10%, #34bb66 45%, #0c5e2a 100%)",
-        gunbatimi: "linear-gradient(135deg, #fde047 0%, #f97316 55%, #dc2626 100%)",
-        gece: "linear-gradient(140deg, #b6a6e2 0%, #7549db 50%, #741fa5 100%)"
-      };
-
-      let tema = "aero";
-      let cizgiler = "yon1";
-
-      try {
-        const profil = JSON.parse(localStorage.getItem("learnitProfil") || "null");
-        tema = localStorage.getItem("learnitTema") || profil?.tema || "aero";
-        cizgiler = localStorage.getItem("learnitCizgiler") || profil?.cizgiler || "yon1";
-      } catch {}
-
-      if (!TEMALAR[tema]) tema = "aero";
-
-      document.documentElement.dataset.tema = tema;
-      document.documentElement.dataset.cizgi = cizgiler;
-      document.documentElement.dataset.cizgiler = cizgiler;
-      document.documentElement.style.setProperty("--aktif-tema-gradyan", TEMALAR[tema]);
-
-      document.addEventListener("DOMContentLoaded", () => {
-        document.body.dataset.tema = tema;
-        document.body.dataset.cizgi = cizgiler;
-        document.body.dataset.cizgiler = cizgiler;
-
-        const cizgiEl = document.querySelector(".arka-plan-cizgiler");
-        if (cizgiEl) {
-          cizgiEl.dataset.cizgiler = cizgiler;
-          cizgiEl.classList.remove("yon1", "yon2", "kapali", "yok");
-          cizgiEl.classList.add(cizgiler);
-          cizgiEl.style.display = (cizgiler === "yok" || cizgiler === "kapali") ? "none" : "";
-        }
-      });
-    })();
-  </script>
-
+  <script src="tema_senkron.js"></script>
   <link rel="stylesheet" href="css/arkaplan.css" />
   <link rel="stylesheet" href="css/gunun_pratigi.css" />
 </head>
@@ -142,8 +104,8 @@
     </button>
   </main>
 
+  <script src="kullanici_sistemi.js"></script>
   <script src="gunluk_pratik_durum.js"></script>
-    <script src="sorular.js"></script>
   <script>
     const SEVIYE_BILGI = {
       Baslangic: { ad: "Başlangıç Seviyesi", ton: "#e0f2fe" },

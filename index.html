@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LearnIt: Türkiye Yüzyılı Maarif Modeli uyumlu, bağlam temelli ve oyunlaştırılmış İngilizce öğrenme platformu." />
+  <meta name="theme-color" content="#3b82f6" />
+  <link rel="canonical" href="https://learnitproje.github.io/" />
+  <meta property="og:title" content="LearnIt — Bağlam Temelli İngilizce Öğrenme Platformu" />
+  <meta property="og:description" content="Türkiye Yüzyılı Maarif Modeli uyumlu, oyunlaştırılmış İngilizce öğrenme web uygulaması." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://learnitproje.github.io/" />
   <title>LearnIt</title>
 
   <script>
@@ -21,38 +28,123 @@
     })();
   </script>
 
-<link rel="stylesheet" href="css/arkaplan.css" />
+<script src="tema_senkron.js"></script>
+  <link rel="stylesheet" href="css/arkaplan.css" />
   <link rel="stylesheet" href="css/giris.css" />
   <link rel="stylesheet" href="css/hakkinda.css" />
   <link rel="stylesheet" href="css/cinsiyet.css" />
   <link rel="stylesheet" href="css/isim.css" />
-  <link rel="stylesheet" href="css/dogumtarihi.css" />
   <link rel="icon" type="image/png" href="img/image.png" />
   <link rel="stylesheet" href="css/seviye.css" />
+  <style>
+    .giris-ikincil-btn{margin-top:12px;background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.42);border-radius:999px;padding:10px 22px;font-family:inherit;font-size:0.95rem;font-weight:600;cursor:pointer;backdrop-filter:blur(8px);transition:transform .15s,background .15s;}
+    .giris-ikincil-btn:hover{background:rgba(255,255,255,0.28);transform:translateY(-1px);}
+    .giris-modal-katman{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,0.55);backdrop-filter:blur(8px);z-index:9999;padding:16px;}
+    .giris-modal-katman.acik{display:flex;}
+    .giris-modal-kutu{width:100%;max-width:420px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.38);border-radius:24px;padding:28px;color:#fff;box-shadow:0 24px 60px rgba(0,0,0,0.32);backdrop-filter:blur(18px);}
+    .giris-modal-baslik{margin:0 0 6px;font-size:1.5rem;font-weight:800;}
+    .giris-modal-alt{margin:0 0 18px;font-size:0.9rem;opacity:0.88;line-height:1.45;}
+    .giris-alan-etiket{display:block;font-size:0.85rem;font-weight:600;margin:10px 0 5px;}
+    .giris-modal-input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.2);color:#fff;font-family:inherit;font-size:1rem;outline:none;}
+    .giris-modal-input::placeholder{color:rgba(255,255,255,0.72);}
+    .giris-modal-hata{min-height:20px;margin:10px 0 0;font-size:0.88rem;color:#fecaca;font-weight:600;}
+    .giris-modal-butonlar{display:flex;gap:10px;margin-top:16px;justify-content:flex-end;}
+    .sifre-ek-kutu{width:100%;margin-top:12px;}
+    .sifre-ek-input{width:100%;box-sizing:border-box;}
+    .kayitli-hesap-ipucu{margin-top:14px;font-size:0.82rem;opacity:0.88;}
+
+    .karsilama-kutusu {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 14px !important;
+    }
+    .karsilama-aksiyonlar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .giris-ikincil-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 0 !important;
+      padding: 11px 24px !important;
+      border-radius: 999px !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+      background: rgba(15, 23, 42, 0.22) !important;
+      color: #ffffff !important;
+      font-family: inherit;
+      font-size: 0.94rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .giris-ikincil-btn:hover {
+      background: rgba(255, 255, 255, 0.24) !important;
+      border-color: rgba(255, 255, 255, 0.9) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .giris-ikincil-btn:active {
+      transform: translateY(0);
+    }
+    .giris-modal-alt-italik {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      font-style: italic;
+      opacity: 0.9;
+      line-height: 1.45;
+    }
+    .giris-gonder-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 7px !important;
+      margin: 0 !important;
+      padding: 10px 22px !important;
+      font-size: 0.95rem !important;
+    }
+  </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-  rel="stylesheet"
-/>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" /></noscript>
 </head>
 <body>
 
   <!-- 1. Karşılama ekranı -->
-  <div class="karsilama-kutusu" id="karsilamaKutusu">
+  <main class="karsilama-kutusu" id="karsilamaKutusu">
     <h1 class="hosgeldiniz-baslik">Hoş geldiniz!</h1>
-    <button type="button" class="devam-butonu" onclick="devamEt()">
-      <span>Devam ediniz</span>
-      <svg class="ok-ikon" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M4 9h9V4l8 8-8 8v-5H4V9z" />
-      </svg>
-    </button>
-  </div>
+    <div class="karsilama-aksiyonlar">
+      <button type="button" class="devam-butonu" onclick="devamEt()">
+        <span>Devam ediniz</span>
+        <svg class="ok-ikon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M4 9h9V4l8 8-8 8v-5H4V9z" />
+        </svg>
+      </button>
+      <button type="button" class="giris-ikincil-btn" onclick="girisModalAc()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+          <polyline points="10 17 15 12 10 7"></polyline>
+          <line x1="15" y1="12" x2="3" y2="12"></line>
+        </svg>
+        <span>Zaten bir hesabım var · Giriş Yap</span>
+      </button>
+    </div>
+  </main>
 
   <!-- Sol üst marka alanı -->
   <div class="sol-alt-marka">
    <div class="logo-kutu">
-      <img src="img/image.png" alt="LearnIt Logo" />
+      <img src="img/image.png" alt="LearnIt Logo" width="48" height="48" decoding="async" />
     </div>
     <span class="marka-adi">LearnIt</span>
   </div>
@@ -91,7 +183,7 @@
       <div class="cinsiyet-sol">
         <h2 class="cinsiyet-soru">Cinsiyetiniz?</h2>
         <p class="cinsiyet-not">
-          *Bu bilgiler profilinizde <u>herkese açık şekilde</u> görünecektir.
+          *Cinsiyetiniz profilinizde <u>herkese açık</u> şekilde görünecektir.
         </p>
       </div>
 
@@ -146,6 +238,17 @@
           onkeydown="isimEnterKontrol(event)"
         />
 
+        <div class="sifre-ek-kutu">
+          <input
+            type="password"
+            class="isim-giris-kutusu sifre-ek-input"
+            id="kullaniciSifreInput"
+            placeholder="Hesap şifresi belirle (en az 4 karakter)"
+            autocomplete="new-password"
+            oninput="isimKontrol()"
+            onkeydown="isimEnterKontrol(event)"
+          />
+        </div>
         <p class="isim-uyari" id="isimUyari" role="alert"></p>
 
         <button type="button" class="devam-butonu isim-devam-butonu" id="isimDevamBtn" onclick="isimOnayla()">
@@ -155,41 +258,6 @@
           </svg>
         </button>
       </div>
-    </div>
-  </section>
-
-  <!-- 5. Doğum tarihi seçim ekranı -->
-  <section class="dogum-ekrani" id="dogumEkrani" aria-label="Doğum Tarihi Seçimi">
-    <div class="dogum-icerik">
-      <h2 class="dogum-baslik">Doğum Tarihiniz?</h2>
-      <div class="yatay-ayirici"></div>
-
-      <div class="tarih-sutunlari">
-        <div class="tarih-kapsul" id="kapsulGun">
-          <div class="kapsul-etiket">Gün</div>
-          <div class="tarih-liste" id="listeGun"></div>
-        </div>
-
-        <div class="tarih-kapsul" id="kapsulAy">
-          <div class="kapsul-etiket">Ay</div>
-          <div class="tarih-liste" id="listeAy"></div>
-        </div>
-
-        <div class="tarih-kapsul" id="kapsulYil">
-          <div class="kapsul-etiket">Yıl</div>
-          <div class="tarih-liste" id="listeYil"></div>
-        </div>
-      </div>
-
-      <p class="dogum-not">*Doğum tarihiniz herkese açık olacaktır.</p>
-      <p class="dogum-uyari" id="dogumUyari" role="alert"></p>
-
-      <button type="button" class="devam-butonu dogum-devam-butonu" id="dogumDevamBtn" onclick="dogumOnayla()">
-        <span>Devam ediniz</span>
-        <svg class="ok-ikon" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M4 9h9V4l8 8-8 8v-5H4V9z" />
-        </svg>
-      </button>
     </div>
   </section>
 
@@ -268,18 +336,13 @@
     </div>
   </section>
 
+  <script src="guvenlik_filtresi.js"></script>
+  <script src="kullanici_sistemi.js"></script>
   <script>
     let seciliCinsiyet = null;
     let kullaniciIsmi = "";
-    let seciliGun = null;
-    let seciliAy = null;
-    let seciliYil = null;
+    let kullaniciSifresi = "";
     let seciliSeviye = null;
-
-    const aylar = [
-      "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
-      "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
-    ];
 
     function ekranGecis(mevcutId, sonrakiId, odaklanacakElemanId = null) {
       const mevcut = document.getElementById(mevcutId);
@@ -344,21 +407,23 @@
 
     function isimKontrol() {
       const isimInput = document.getElementById("kullaniciIsimInput");
+      const sifreInput = document.getElementById("kullaniciSifreInput");
       const isimBtn = document.getElementById("isimDevamBtn");
       const uyariEl = document.getElementById("isimUyari");
       const temizIsim = isimInput.value.trim();
+      const sifre = sifreInput ? sifreInput.value : "";
 
       isimBtn.classList.remove("kilitli", "aktif-buton");
       isimInput.classList.remove("hatali");
 
-      if (temizIsim.length === 0) {
+      if (temizIsim.length === 0 && sifre.length === 0) {
         uyariEl.textContent = "";
         uyariEl.classList.remove("gorunur");
         return;
       }
 
       if (temizIsim.length < 4) {
-        uyariEl.textContent = "İsim en az 4 karakter olmalıdır.";
+        uyariEl.textContent = "Kullanıcı adı en az 4 karakter olmalıdır.";
         uyariEl.classList.add("gorunur");
         isimInput.classList.add("hatali");
         isimBtn.classList.add("kilitli");
@@ -366,9 +431,35 @@
       }
 
       if (temizIsim.length > 12) {
-        uyariEl.textContent = "İsim en fazla 12 karakter olabilir.";
+        uyariEl.textContent = "Kullanıcı adı en fazla 12 karakter olabilir.";
         uyariEl.classList.add("gorunur");
         isimInput.classList.add("hatali");
+        isimBtn.classList.add("kilitli");
+        return;
+      }
+
+      const isimFiltre = window.GuvenlikFiltresi?.kontrolEt?.(temizIsim);
+      if (isimFiltre && !isimFiltre.temiz) {
+        uyariEl.textContent = "Kullanıcı adında uygunsuz ifade kullanılamaz.";
+        uyariEl.classList.add("gorunur");
+        isimInput.classList.add("hatali");
+        isimBtn.classList.add("kilitli");
+        return;
+      }
+
+      const mevcutlar = window.KullaniciSistemi?.tumHesaplariAl?.() || [];
+      const yeniAnahtar = window.KullaniciSistemi?.anahtarNormalizeEt?.(temizIsim) || temizIsim.toLowerCase();
+      if (mevcutlar.some((h) => h.kullaniciAnahtari === yeniAnahtar)) {
+        uyariEl.textContent = "Bu kullanıcı adı kayıtlı. Karşılama ekranından Giriş Yapabilirsin.";
+        uyariEl.classList.add("gorunur");
+        isimInput.classList.add("hatali");
+        isimBtn.classList.add("kilitli");
+        return;
+      }
+
+      if (sifre.length < 4) {
+        uyariEl.textContent = "Şifre en az 4 karakter olmalıdır.";
+        uyariEl.classList.add("gorunur");
         isimBtn.classList.add("kilitli");
         return;
       }
@@ -386,117 +477,70 @@
 
     function isimOnayla() {
       const temizIsim = document.getElementById("kullaniciIsimInput").value.trim();
-      if (!isimGecerliMi(temizIsim)) return;
+      const sifre = document.getElementById("kullaniciSifreInput")?.value || "";
+      if (!isimGecerliMi(temizIsim) || sifre.length < 4) {
+        isimKontrol();
+        return;
+      }
+
+      const isimFiltre = window.GuvenlikFiltresi?.kontrolEt?.(temizIsim);
+      if (isimFiltre && !isimFiltre.temiz) {
+        uyariEl.textContent = "Kullanıcı adında uygunsuz ifade kullanılamaz.";
+        uyariEl.classList.add("gorunur");
+        isimInput.classList.add("hatali");
+        isimBtn.classList.add("kilitli");
+        return;
+      }
+
+      const mevcutlar = window.KullaniciSistemi?.tumHesaplariAl?.() || [];
+      const yeniAnahtar = window.KullaniciSistemi?.anahtarNormalizeEt?.(temizIsim) || temizIsim.toLowerCase();
+      if (mevcutlar.some((h) => h.kullaniciAnahtari === yeniAnahtar)) {
+        isimKontrol();
+        return;
+      }
 
       kullaniciIsmi = temizIsim;
-      ekranGecis("isimEkrani", "dogumEkrani");
+      kullaniciSifresi = sifre;
+      document.getElementById("seviyeIsimGosterge").textContent = `"${kullaniciIsmi}"`;
+      ekranGecis("isimEkrani", "seviyeEkrani");
     }
 
-    function tarihListeleriniOlustur() {
-      const gunListe = document.getElementById("listeGun");
-      const ayListe = document.getElementById("listeAy");
-      const yilListe = document.getElementById("listeYil");
-
-      for (let g = 1; g <= 31; g++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tarih-oge";
-        btn.textContent = g;
-        btn.onclick = () => tarihSec("gun", g, btn);
-        gunListe.appendChild(btn);
+    function girisModalAc() {
+      const modal = document.getElementById("girisModalKatman");
+      const hata = document.getElementById("girisModalHata");
+      const bilgi = document.getElementById("kayitliHesapSayisiNot");
+      if (hata) hata.textContent = "";
+      const hesaplar = window.KullaniciSistemi?.tumHesaplariAl?.() || [];
+      if (bilgi) {
+        bilgi.textContent = hesaplar.length
+          ? `Bu cihazda kayıtlı ${hesaplar.length} hesap bulunuyor.`
+          : "Bu cihazda henüz kayıtlı hesap yok. 'Devam ediniz' ile ilk hesabını oluşturabilirsin.";
       }
-
-      aylar.forEach((ayAdi, indeks) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tarih-oge";
-        btn.textContent = ayAdi;
-        btn.onclick = () => tarihSec("ay", indeks + 1, btn);
-        ayListe.appendChild(btn);
-      });
-
-      for (let y = 2020; y >= 1950; y--) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tarih-oge";
-        btn.textContent = y;
-        btn.onclick = () => tarihSec("yil", y, btn);
-        yilListe.appendChild(btn);
-      }
+      modal?.classList.add("acik");
+      document.getElementById("girisIsimInput")?.focus();
     }
 
-    // Profil zaten tamamlandıysa index.html açıldığı an ana menüye yönlendir
- (function () {
-  try {
-    const kayitli = JSON.parse(localStorage.getItem("learnitProfil") || "null");
-    if (kayitli && kayitli.tamamlandi) {
+    function girisModalKapat() {
+      document.getElementById("girisModalKatman")?.classList.remove("acik");
+    }
+
+    async function mevcutHesaplaGiris(event) {
+      event.preventDefault();
+      const isim = document.getElementById("girisIsimInput").value.trim();
+      const sifre = document.getElementById("girisSifreInput").value;
+      const hata = document.getElementById("girisModalHata");
+
+      const sonuc = await window.KullaniciSistemi.girisYap(isim, sifre);
+      if (!sonuc.ok) {
+        hata.textContent = sonuc.mesaj;
+        return;
+      }
       window.location.replace("anamenu.html");
     }
-  } catch (e) {
-    // Hata durumunda kurulum ekranında kal
-  }
-})();
 
-    tarihListeleriniOlustur();
-
-    function tarihSec(tur, deger, butonElemani) {
-      let listeId = "";
-      let kapsulId = "";
-
-      if (tur === "gun") {
-        seciliGun = deger;
-        listeId = "listeGun";
-        kapsulId = "kapsulGun";
-      } else if (tur === "ay") {
-        seciliAy = deger;
-        listeId = "listeAy";
-        kapsulId = "kapsulAy";
-      } else {
-        seciliYil = deger;
-        listeId = "listeYil";
-        kapsulId = "kapsulYil";
-      }
-
-      document.querySelectorAll(`#${listeId} .tarih-oge`).forEach((b) => {
-        b.classList.remove("secili");
-      });
-      butonElemani.classList.add("secili");
-      document.getElementById(kapsulId).classList.add("secili-var");
-
-      tarihKontrol();
-    }
-
-    function tarihKontrol() {
-      const uyariEl = document.getElementById("dogumUyari");
-      const devamBtn = document.getElementById("dogumDevamBtn");
-
-      if (!seciliGun || !seciliAy || !seciliYil) {
-        devamBtn.classList.remove("gorunur");
-        return;
-      }
-
-      const aydakiMaxGun = new Date(seciliYil, seciliAy, 0).getDate();
-      if (seciliGun > aydakiMaxGun) {
-        uyariEl.textContent = `${aylar[seciliAy - 1]} ${seciliYil} en fazla ${aydakiMaxGun} gün olabilir.`;
-        uyariEl.classList.add("gorunur");
-        devamBtn.classList.remove("gorunur");
-        return;
-      }
-
-      uyariEl.textContent = "";
-      uyariEl.classList.remove("gorunur");
-      devamBtn.classList.add("gorunur");
-    }
-
-    function dogumOnayla() {
-      if (!seciliGun || !seciliAy || !seciliYil) return;
-
-      const aydakiMaxGun = new Date(seciliYil, seciliAy, 0).getDate();
-      if (seciliGun > aydakiMaxGun) return;
-
-      document.getElementById("seviyeIsimGosterge").textContent = `"${kullaniciIsmi}"`;
-      ekranGecis("dogumEkrani", "seviyeEkrani");
-    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") girisModalKapat();
+    });
 
     function seviyeSec(kartElemani, seviye) {
       seciliSeviye = seviye;
@@ -518,35 +562,46 @@
       tamamBtn.style.pointerEvents = "auto";
     }
 
-    function seviyeOnayla() {
+    async function seviyeOnayla() {
       if (!seciliSeviye) return;
 
-      const profilVerisi = {
+      const sonuc = await window.KullaniciSistemi.kayitOl({
         isim: kullaniciIsmi,
+        sifre: kullaniciSifresi,
         cinsiyet: seciliCinsiyet,
-        dogumTarihi: `${seciliGun} ${aylar[seciliAy - 1]} ${seciliYil}`,
-        seviye: seciliSeviye,
-        tamamlandi: true
-      };
-      function seviyeOnayla() {
-  if (!seciliSeviye) return;
+        dogumTarihi: "",
+        seviye: seciliSeviye
+      });
 
-  const profilVerisi = {
-    isim: kullaniciIsmi,
-    cinsiyet: seciliCinsiyet,
-    dogumTarihi: `${seciliGun} ${aylar[seciliAy - 1]} ${seciliYil}`,
-    seviye: seciliSeviye,
-    tamamlandi: true
-  };
+      if (!sonuc.ok) {
+        alert(sonuc.mesaj);
+        return;
+      }
 
-  localStorage.setItem("learnitProfil", JSON.stringify(profilVerisi));
-  window.location.replace("anamenu.html");
-}
-
-      localStorage.setItem("learnitProfil", JSON.stringify(profilVerisi));
-      window.location.href = "anamenu.html";
+      window.location.replace("anamenu.html");
     }
   </script>
 
+  <!-- Giriş Yap Modalı -->
+  <div class="giris-modal-katman" id="girisModalKatman" role="dialog" aria-modal="true" aria-labelledby="girisModalBaslik" onclick="if(event.target.id==='girisModalKatman') girisModalKapat()">
+    <form class="giris-modal-kutu" onsubmit="mevcutHesaplaGiris(event)">
+      <h2 class="giris-modal-baslik" id="girisModalBaslik">Hesabına Giriş Yap</h2>
+      <p class="giris-modal-alt-italik">Daha önce oluşturduğun bir hesabınla devam et.Günlük serin ve ilerlemen korunur.</p>
+
+      <label class="giris-alan-etiket" for="girisIsimInput">Kullanıcı Adı</label>
+      <input type="text" id="girisIsimInput" class="giris-modal-input" placeholder="Kullanıcı adını yaz..." autocomplete="username" required />
+
+      <label class="giris-alan-etiket" for="girisSifreInput">Şifre</label>
+      <input type="password" id="girisSifreInput" class="giris-modal-input" placeholder="Şifreni yaz..." autocomplete="current-password" />
+
+      <p class="giris-modal-hata" id="girisModalHata" role="alert"></p>
+      <p class="kayitli-hesap-ipucu" id="kayitliHesapSayisiNot"></p>
+
+      <div class="giris-modal-butonlar">
+        <button type="button" class="giris-ikincil-btn" style="margin-top:0;" onclick="girisModalKapat()">Vazgeç</button>
+        <button type="submit" class="devam-butonu giris-gonder-btn"><span>Giriş Yap</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
+      </div>
+    </form>
+  </div>
 </body>
 </html>

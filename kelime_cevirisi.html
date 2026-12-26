@@ -3,107 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LearnIt Kelime Çevirisi: Türkçe ve İngilizce çift yönlü aktif hatırlama kelime pratikleri." />
+  <meta name="theme-color" content="#3b82f6" />
   <title>Günün Pratiği - Kelime Çevirisi</title>
   <link rel="icon" type="image/png" href="img/image.png" />
 
-  <script>
-    (function temaVeCizgiSenkronla() {
-      const TEMALAR = {
-        aero: "linear-gradient(135deg, #acccf5 0%, #3b82f6 55%, #8f46cf 100%)",
-        yesil: "linear-gradient(135deg, #98e4b4 10%, #34bb66 45%, #0c5e2a 100%)",
-        gunbatimi: "linear-gradient(135deg, #fde047 0%, #f97316 55%, #dc2626 100%)",
-        gece: "linear-gradient(140deg, #b6a6e2 0%, #7549db 50%, #741fa5 100%)"
-      };
-
-      const PROFIL_ANAHTARLARI = [
-        "learnitProfil",
-        "learnitAktifKullanici",
-        "learnitKullanici",
-        "learnitHesap",
-        "aktifKullanici"
-      ];
-
-      let profil = null;
-      for (const anahtar of PROFIL_ANAHTARLARI) {
-        try {
-          const ham = localStorage.getItem(anahtar);
-          if (!ham) continue;
-          const parsed = JSON.parse(ham);
-          if (parsed && typeof parsed === "object") {
-            profil = parsed;
-            break;
-          }
-        } catch {}
-      }
-
-      let tema = "aero";
-      let cizgiler = "yon1";
-
-      try {
-        tema =
-          localStorage.getItem("learnitTema") ||
-          localStorage.getItem("tema") ||
-          profil?.tema ||
-          profil?.theme ||
-          "aero";
-
-        cizgiler =
-          localStorage.getItem("learnitCizgiler") ||
-          localStorage.getItem("learnitCizgi") ||
-          profil?.cizgiler ||
-          profil?.cizgi ||
-          "yon1";
-      } catch {}
-
-      tema = String(tema || "aero").toLowerCase().trim();
-      if (!TEMALAR[tema]) tema = "aero";
-
-      const gradyan = TEMALAR[tema];
-
-      document.documentElement.dataset.tema = tema;
-      document.documentElement.dataset.cizgi = cizgiler;
-      document.documentElement.dataset.cizgiler = cizgiler;
-      document.documentElement.style.setProperty("--aktif-tema-gradyan", gradyan);
-
-      function bodyVeCizgileriUygula() {
-        if (!document.body) return;
-        document.body.dataset.tema = tema;
-        document.body.dataset.cizgi = cizgiler;
-        document.body.dataset.cizgiler = cizgiler;
-        document.body.style.setProperty("--aktif-tema-gradyan", gradyan);
-        document.body.style.backgroundImage = gradyan;
-
-        const cizgiEl = document.querySelector(".arka-plan-cizgiler");
-        if (cizgiEl) {
-          cizgiEl.dataset.tema = tema;
-          cizgiEl.dataset.cizgi = cizgiler;
-          cizgiEl.dataset.cizgiler = cizgiler;
-          cizgiEl.classList.remove("yon1", "yon2", "kapali", "yok");
-          cizgiEl.classList.add(cizgiler);
-          cizgiEl.style.display = (cizgiler === "yok" || cizgiler === "kapali") ? "none" : "";
-        }
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", bodyVeCizgileriUygula);
-      } else {
-        bodyVeCizgileriUygula();
-      }
-
-      window.addEventListener("pageshow", bodyVeCizgileriUygula);
-      window.addEventListener("storage", (e) => {
-        if (
-          e.key === "learnitTema" ||
-          e.key === "tema" ||
-          e.key === "learnitCizgiler" ||
-          e.key === "learnitCizgi"
-        ) {
-          temaVeCizgiSenkronla();
-        }
-      });
-    })();
-  </script>
-
+  <script src="tema_senkron.js"></script>
   <link rel="stylesheet" href="css/arkaplan.css" />
   <link rel="stylesheet" href="css/kelime_cevirisi.css" />
 </head>
@@ -171,7 +76,7 @@
 
       <div class="ozet-alani" id="ozetAlani" hidden>
         <h2 class="ozet-baslik">Test Tamamlandı!</h2>
-        <p class="ozet-alt">16 kelimelik (8 TR→EN, 8 EN→TR) çeviri setini bitirdin.</p>
+        <p class="ozet-alt" id="ozetAlt">Çeviri setini bitirdin.</p>
 
         <div class="ozet-istatistikler">
           <div class="stat-kutu dogru">
@@ -200,6 +105,7 @@
   </main>
 
   <script src="sorular.js"></script>
+  <script src="kullanici_sistemi.js"></script>
   <script src="gunluk_pratik_durum.js"></script>
   <script>
     const SEVIYE_BILGI = {
@@ -252,6 +158,7 @@
     let mevcutIndex = 0;
     let cevaplandi = false;
     let kayitlar = [];
+    let oturumBaslangic = Date.now();
 
     function seviyeNormalizeEt(ham) {
       if (!ham) return "Baslangic";
@@ -309,9 +216,20 @@
       return kopya;
     }
 
-    function metinTemizle(str) {
-      return String(str || "")
-        .toLowerCase()
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function metinTemizle(str, dil = "en") {
+      const kucuk = dil === "tr"
+        ? String(str || "").toLocaleLowerCase("tr-TR")
+        : String(str || "").toLowerCase();
+      return kucuk
         .replace(/^(to|the|a|an)\s+/i, "")
         .replace(/[.,!?;:'"()]/g, "")
         .replace(/\s+/g, " ")
@@ -346,8 +264,10 @@
 
     function setOlustur() {
       const havuz = karistir(havuzdanKelimeCiftleriAl(aktifSeviye));
-      const trToEnKaynak = havuz.slice(0, 8);
-      const enToTrKaynak = karistir(havuz).slice(0, 8);
+      const yari = Math.min(8, Math.floor(havuz.length / 2));
+      const trToEnKaynak = havuz.slice(0, yari);
+      // Aynı oturumda aynı kelimenin hem TR→EN hem EN→TR sorulmasını engelle
+      const enToTrKaynak = havuz.slice(yari, yari * 2);
 
       const trToEnSorular = trToEnKaynak.map((item, idx) => ({
         id: `tr-en-${idx}`,
@@ -375,6 +295,7 @@
       mevcutIndex = 0;
       cevaplandi = false;
       kayitlar = [];
+      oturumBaslangic = Date.now();
 
       document.getElementById("ozetAlani").hidden = true;
       document.getElementById("soruAlani").hidden = false;
@@ -432,8 +353,9 @@
         return;
       }
 
-      const temizKullanici = metinTemizle(kullaniciCevabi);
-      const dogruMu = soru.cevaplar.some((aday) => metinTemizle(aday) === temizKullanici);
+      const hedefDil = soru.yon === "en-tr" ? "tr" : "en";
+      const temizKullanici = metinTemizle(kullaniciCevabi, hedefDil);
+      const dogruMu = soru.cevaplar.some((aday) => metinTemizle(aday, hedefDil) === temizKullanici);
 
       cevaplandi = true;
       input.disabled = true;
@@ -471,7 +393,19 @@
     }
 
     function ozetiGoster() {
-      window.GunlukPratikDurum?.moduTamamlandiIsaretle("ceviri");
+      const dogruSayi = kayitlar.filter((k) => k.durum === "dogru").length;
+      const yanlisSayi = kayitlar.filter((k) => k.durum === "yanlis").length;
+      const atlananSayi = kayitlar.filter((k) => k.durum === "atlandi").length;
+      const toplamSayi = sorular.length || 1;
+      window.GunlukPratikDurum?.moduTamamlandiIsaretle("ceviri", {
+        seviye: aktifSeviye,
+        dogru: dogruSayi,
+        yanlis: yanlisSayi,
+        atlanan: atlananSayi,
+        toplam: sorular.length,
+        basariYuzde: Math.round((dogruSayi / toplamSayi) * 100),
+        sureSn: Math.max(1, Math.round((Date.now() - oturumBaslangic) / 1000))
+      });
 
       document.getElementById("ilerlemeDolgu").style.width = "100%";
       document.getElementById("soruAlani").hidden = true;
@@ -484,6 +418,8 @@
       document.getElementById("dogruSayisi").textContent = dogru;
       document.getElementById("yanlisSayisi").textContent = yanlis;
       document.getElementById("atlananSayisi").textContent = atlanan;
+      const ozetAlt = document.getElementById("ozetAlt");
+      if (ozetAlt) ozetAlt.textContent = `${sorular.length} kelimelik çeviri setini bitirdin.`;
 
       const liste = document.getElementById("ozetListe");
       liste.innerHTML = kayitlar
@@ -492,11 +428,11 @@
           return `
             <div class="ozet-satir ${k.durum}">
               <div class="ozet-sol">
-                <span class="ozet-yon">${k.yonEtiket}</span>
-                <strong>${k.kaynak}</strong>
+                <span class="ozet-yon">${escapeHtml(k.yonEtiket)}</span>
+                <strong>${escapeHtml(k.kaynak)}</strong>
               </div>
               <div class="ozet-sag">
-                <span class="ozet-cevap">Senin: ${k.kullaniciCevabi} · Cevap: ${k.gosterilenCevap}</span>
+                <span class="ozet-cevap">Senin: ${escapeHtml(k.kullaniciCevabi)} · Cevap: ${escapeHtml(k.gosterilenCevap)}</span>
                 <span class="ozet-rozet">${rozetMetin}</span>
               </div>
             </div>

@@ -74,7 +74,8 @@
   ];
 
   const liste = [];
-  for (let i = 0; i < 40; i++) {
+  // Yalnızca özgün metinler listelenir (yeni Maarif Modeli temalı metinleri KONULAR dizisine ekleyin).
+  for (let i = 0; i < KONULAR.length; i++) {
     const k = KONULAR[i % KONULAR.length];
     const no = i + 1;
     const baslik = no <= KONULAR.length ? k.baslik : `${k.baslik} (${no})`;

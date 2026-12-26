@@ -13,7 +13,7 @@
   }
 
   // =========================================================================
-  // 1) BAŞLANGIÇ SEVİYESİ (100 CÜMLE)
+  // 1) BAŞLANGIÇ SEVİYESİ (ÖZGÜN CÜMLELER)
   // =========================================================================
   const baslangicSablonlar = [
     ["Simple Present", "I ", " tea every morning.", "Her sabah çay içerim.", ["drink"], ["eat", "read", "open"]],
@@ -69,8 +69,9 @@
   ];
 
   const baslangic = [];
-  for (let i = 0; i < 100; i++) {
-    const s = baslangicSablonlar[i % baslangicSablonlar.length];
+  // Yalnızca özgün cümleler (tekrarlı Set 2/3/4 çoğaltması kaldırıldı)
+  for (let i = 0; i < baslangicSablonlar.length; i++) {
+    const s = baslangicSablonlar[i];
     const varyant = Math.floor(i / baslangicSablonlar.length);
     const ek = varyant === 0 ? "" : ` (Set ${varyant + 1})`;
     baslangic.push(
@@ -88,7 +89,7 @@
   }
 
   // =========================================================================
-  // 2) ORTA SEVİYE (100 CÜMLE)
+  // 2) ORTA SEVİYE (ÖZGÜN CÜMLELER)
   // =========================================================================
   const ortaSablonlar = [
     ["Present Perfect", "I have ", " visited Cappadocia twice.", "Kapadokya'yı iki kez ziyaret ettim.", ["already"], ["yet", "ago", "since"]],
@@ -144,8 +145,9 @@
   ];
 
   const orta = [];
-  for (let i = 0; i < 100; i++) {
-    const s = ortaSablonlar[i % ortaSablonlar.length];
+  // Yalnızca özgün cümleler (tekrarlı Set 2/3/4 çoğaltması kaldırıldı)
+  for (let i = 0; i < ortaSablonlar.length; i++) {
+    const s = ortaSablonlar[i];
     const varyant = Math.floor(i / ortaSablonlar.length);
     const ek = varyant === 0 ? "" : ` (Set ${varyant + 1})`;
     orta.push(
@@ -163,7 +165,7 @@
   }
 
   // =========================================================================
-  // 3) İLERİ SEVİYE (100 CÜMLE)
+  // 3) İLERİ SEVİYE (ÖZGÜN CÜMLELER)
   // =========================================================================
   const ileriSablonlar = [
     ["Inversion", "Seldom ", " such a coherent argument.", "Bu kadar tutarlı bir argümana nadiren rastlanır.", ["have I heard"], ["I have heard", "I heard", "did I heard"]],
@@ -194,8 +196,9 @@
   ];
 
   const ileri = [];
-  for (let i = 0; i < 100; i++) {
-    const s = ileriSablonlar[i % ileriSablonlar.length];
+  // Yalnızca özgün cümleler (tekrarlı Set 2/3/4 çoğaltması kaldırıldı)
+  for (let i = 0; i < ileriSablonlar.length; i++) {
+    const s = ileriSablonlar[i];
     const varyant = Math.floor(i / ileriSablonlar.length);
     const ek = varyant === 0 ? "" : ` (Set ${varyant + 1})`;
     ileri.push(

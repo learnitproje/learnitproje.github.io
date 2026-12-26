@@ -3,90 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LearnIt Boşluk Doldurma: Bağlam içi İngilizce cümle tamamlama alıştırmaları ve isteğe bağlı ipuçları." />
+  <meta name="theme-color" content="#3b82f6" />
   <title>Günün Pratiği - Boşluk Doldurma</title>
   <link rel="icon" type="image/png" href="img/image.png" />
 
-  <script>
-    (function temaVeCizgiSenkronla() {
-      const TEMALAR = {
-        aero: "linear-gradient(135deg, #acccf5 0%, #3b82f6 55%, #8f46cf 100%)",
-        yesil: "linear-gradient(135deg, #98e4b4 10%, #34bb66 45%, #0c5e2a 100%)",
-        gunbatimi: "linear-gradient(135deg, #fde047 0%, #f97316 55%, #dc2626 100%)",
-        gece: "linear-gradient(140deg, #b6a6e2 0%, #7549db 50%, #741fa5 100%)"
-      };
-
-      const PROFIL_ANAHTARLARI = [
-        "learnitProfil",
-        "learnitAktifKullanici",
-        "learnitKullanici",
-        "learnitHesap",
-        "aktifKullanici"
-      ];
-
-      let profil = null;
-      for (const anahtar of PROFIL_ANAHTARLARI) {
-        try {
-          const ham = localStorage.getItem(anahtar);
-          if (!ham) continue;
-          const parsed = JSON.parse(ham);
-          if (parsed && typeof parsed === "object") {
-            profil = parsed;
-            break;
-          }
-        } catch {}
-      }
-
-      let tema = "aero";
-      let cizgiler = "yon1";
-
-      try {
-        tema = localStorage.getItem("learnitTema") || profil?.tema || "aero";
-        cizgiler =
-          localStorage.getItem("learnitCizgiler") ||
-          localStorage.getItem("learnitCizgi") ||
-          profil?.cizgiler ||
-          profil?.cizgi ||
-          "yon1";
-      } catch {}
-
-      if (!TEMALAR[tema]) tema = "aero";
-
-      document.documentElement.dataset.tema = tema;
-      document.documentElement.dataset.cizgi = cizgiler;
-      document.documentElement.dataset.cizgiler = cizgiler;
-      document.documentElement.style.setProperty("--aktif-tema-gradyan", TEMALAR[tema]);
-
-      function bodyVeCizgileriUygula() {
-        if (!document.body) return;
-        document.body.dataset.tema = tema;
-        document.body.dataset.cizgi = cizgiler;
-        document.body.dataset.cizgiler = cizgiler;
-
-        const cizgiEl = document.querySelector(".arka-plan-cizgiler");
-        if (cizgiEl) {
-          cizgiEl.dataset.tema = tema;
-          cizgiEl.dataset.cizgi = cizgiler;
-          cizgiEl.dataset.cizgiler = cizgiler;
-          cizgiEl.classList.remove("yon1", "yon2", "kapali", "yok");
-          cizgiEl.classList.add(cizgiler);
-          cizgiEl.style.display = (cizgiler === "yok" || cizgiler === "kapali") ? "none" : "";
-        }
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", bodyVeCizgileriUygula);
-      } else {
-        bodyVeCizgileriUygula();
-      }
-
-      window.addEventListener("storage", (e) => {
-        if (e.key === "learnitTema" || e.key === "learnitCizgiler" || e.key === "learnitCizgi") {
-          temaVeCizgiSenkronla();
-        }
-      });
-    })();
-  </script>
-
+  <script src="tema_senkron.js"></script>
   <link rel="stylesheet" href="css/arkaplan.css" />
   <link rel="stylesheet" href="css/bosluk_doldurma.css" />
 </head>
@@ -136,8 +58,11 @@
           <p class="cumle-ceviri" id="cumleCeviri"></p>
         </div>
 
-        <div class="secenek-chips-baslik">Hızlı Seçim (İsteğe Bağlı)</div>
-        <div class="secenek-chips" id="secenekChips" aria-label="Önerilen kelimeler"></div>
+        <div class="secenek-chips-baslik" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span>İpucu Seçenekleri (İsteğe Bağlı)</span>
+          <button type="button" id="ipucuToggleBtn" onclick="ipucuGosterGizle()" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.35);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer;font-weight:600;">İpucu Göster</button>
+        </div>
+        <div class="secenek-chips" id="secenekChips" aria-label="Önerilen kelimeler" hidden></div>
 
         <label class="girdi-etiket" for="boslukGirdi">Boşluğa Gelecek İfade</label>
         <input
@@ -199,6 +124,7 @@
   </main>
 
   <script src="sorular.js"></script>
+  <script src="kullanici_sistemi.js"></script>
   <script src="gunluk_pratik_durum.js"></script>
   <script src="bosluk_sorulari.js"></script>
   <script>
@@ -478,6 +404,7 @@
     let mevcutIndex = 0;
     let cevaplandi = false;
     let kayitlar = [];
+    let oturumBaslangic = Date.now();
 
     function seviyeNormalizeEt(ham) {
       if (!ham) return "Baslangic";
@@ -604,6 +531,7 @@
       mevcutIndex = 0;
       cevaplandi = false;
       kayitlar = [];
+      oturumBaslangic = Date.now();
 
       document.getElementById("ozetAlani").hidden = true;
       document.getElementById("soruAlani").hidden = false;
@@ -642,12 +570,18 @@
       cumleyiRenderEt(soru, "");
 
       const chipsEl = document.getElementById("secenekChips");
-      chipsEl.innerHTML = soru.secenekler
-        .map(
-          (kelime) =>
-            `<button type="button" class="chip-btn" onclick="chipSec('${escapeHtml(kelime)}')">${escapeHtml(kelime)}</button>`
-        )
-        .join("");
+      chipsEl.hidden = true;
+      chipsEl.innerHTML = "";
+      const ipucuBtn = document.getElementById("ipucuToggleBtn");
+      if (ipucuBtn) ipucuBtn.textContent = "İpucu Göster";
+      soru.secenekler.forEach((kelime) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.textContent = kelime;
+        btn.addEventListener("click", () => chipSec(kelime));
+        chipsEl.appendChild(btn);
+      });
 
       const input = document.getElementById("boslukGirdi");
       input.value = "";
@@ -664,6 +598,15 @@
 
       const atlaBtn = document.getElementById("atlaBtn");
       atlaBtn.disabled = false;
+    }
+
+    function ipucuGosterGizle() {
+      const chipsEl = document.getElementById("secenekChips");
+      const btn = document.getElementById("ipucuToggleBtn");
+      if (!chipsEl || !btn) return;
+      const aciliyor = chipsEl.hidden;
+      chipsEl.hidden = !aciliyor;
+      btn.textContent = aciliyor ? "İpucunu Gizle" : "İpucu Göster";
     }
 
     function chipSec(kelime) {
@@ -739,7 +682,19 @@
     }
 
     function ozetiGoster() {
-      window.GunlukPratikDurum?.moduTamamlandiIsaretle("bosluk");
+      const dSayi = kayitlar.filter((k) => k.durum === "dogru").length;
+      const ySayi = kayitlar.filter((k) => k.durum === "yanlis").length;
+      const aSayi = kayitlar.filter((k) => k.durum === "atlandi").length;
+      const topSayi = sorular.length || 1;
+      window.GunlukPratikDurum?.moduTamamlandiIsaretle("bosluk", {
+        seviye: aktifSeviye,
+        dogru: dSayi,
+        yanlis: ySayi,
+        atlanan: aSayi,
+        toplam: sorular.length,
+        basariYuzde: Math.round((dSayi / topSayi) * 100),
+        sureSn: Math.max(1, Math.round((Date.now() - oturumBaslangic) / 1000))
+      });
 
       document.getElementById("ilerlemeDolgu").style.width = "100%";
       document.getElementById("soruAlani").hidden = true;
