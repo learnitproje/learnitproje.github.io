@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Günlük Seri Pratiği</title>
+  <script src="tema_senkron.js"></script>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="css/arkaplan.css" />
+  <link rel="stylesheet" href="css/pratik_seri.css" />
+  <link rel="icon" type="image/png" href="img/image.png" />
+</head>
+<body>
+  <div class="arka-plan-cizgiler" aria-hidden="true"></div>
+
+<button type="button" class="geri-don-btn" onclick="geriDonUyarisiAc()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Geri Dön</span>
+    </button>
+
+  <main class="seri-pratik-alan" id="seriPratikAlan">
+    <section class="test-karti" id="testKarti" aria-live="polite">
+      <div class="test-ust-bar">
+        <span class="seviye-rozet" id="seviyeRozet">Orta Seviye</span>
+        <span class="soru-sayac" id="soruSayac">Soru 1 / 4</span>
+      </div>
+
+      <div class="ilerleme-iz">
+        <div class="ilerleme-dolgu" id="ilerlemeDolgu"></div>
+      </div>
+
+      <div class="soru-tip-etiket" id="soruTipEtiket">Test Sorusu</div>
+      <h1 class="soru-metni" id="soruMetni"></h1>
+      <p class="soru-baglam gizli" id="soruBaglam"></p>
+
+      <div class="secenek-listesi gizli" id="secenekListesi"></div>
+
+      <div class="acik-uclu-alan gizli" id="acikUcluAlan">
+        <textarea
+          id="acikUcluCevap"
+          class="acik-uclu-girdi"
+          rows="3"
+          placeholder="Kısa ve net yanıtını buraya yaz..."
+        ></textarea>
+        <div class="acik-uclu-aksiyonlar">
+          <button type="button" class="kontrol-btn" id="kontrolBtn" onclick="acikUcluKontrolEt()">Yanıtı Kontrol Et</button>
+        </div>
+      </div>
+
+      <div class="geri-bildirim gizli" id="geriBildirim"></div>
+
+      <div class="test-alt-bar">
+        <button type="button" class="sonraki-btn gizli" id="sonrakiBtn" onclick="sonrakiAdim()">Sonraki Soru →</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="onay-kaplama gizli" id="geriDonModal" role="dialog" aria-modal="true" aria-labelledby="geriDonBaslik">
+    <div class="onay-pencere">
+      <h2 class="onay-baslik" id="geriDonBaslik">Geri dönmek istiyor musunuz?</h2>
+      <p class="onay-alt-metin">Şu an geri dönerseniz günlük seri alıştırmanız tamamlanmayacak.</p>
+      <div class="onay-butonlar">
+        <button type="button" class="onay-btn onay-evet" onclick="anaMenuyeDon()">Evet</button>
+        <button type="button" class="onay-btn onay-hayir" onclick="geriDonUyarisiKapat()">Hayır</button>
+      </div>
+    </div>
+  </div>
+
+<script src="sorular.js"></script>
+<script src="kullanici_sistemi.js"></script>
+<script src="gunluk_pratik_durum.js"></script>
+<script src="odul_sistemi.js"></script>
+  <script>
+    let aktifSorular = [];
+    let soruIndeksi = 0;
+    let dogruSayisi = 0;
+    let mevcutSoruCevaplandi = false;
+    let aktifSeviye = "Orta";
+    let oturumBaslangic = Date.now();
+
+    function kayitliGorunumuYukle() {
+      window.LearnItTema?.uygula?.();
+    }
+
+    function profilSeviyesiniAl() {
+      try {
+        const ham = localStorage.getItem("learnitProfil");
+        if (!ham) return "Orta";
+        const veri = JSON.parse(ham);
+        return SORU_HAVUZU[veri.seviye] ? veri.seviye : "Orta";
+      } catch (err) {
+        return "Orta";
+      }
+    }
+
+    function karistir(dizi) {
+      const kopya = [...dizi];
+      for (let i = kopya.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [kopya[i], kopya[j]] = [kopya[j], kopya[i]];
+      }
+      return kopya;
+    }
+
+    function metniNormalizeEt(metin) {
+      return metin
+        .toLowerCase()
+        .replaceAll("ı", "i")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^\w\s']/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function sorulariHazirla() {
+      aktifSeviye = profilSeviyesiniAl();
+      const paket = SORU_HAVUZU[aktifSeviye];
+      document.getElementById("seviyeRozet").textContent = paket.ad;
+      oturumBaslangic = Date.now();
+
+      const secilenTest = karistir(paket.test).slice(0, 2).map((s, i) => ({
+        ...s,
+        tur: "test",
+        no: i + 1
+      }));
+
+      const secilenAcik = karistir(paket.acikUclu).slice(0, 2).map((s, i) => ({
+        ...s,
+        tur: "acik",
+        no: i + 3
+      }));
+
+      aktifSorular = [...secilenTest, ...secilenAcik];
+      soruIndeksi = 0;
+      dogruSayisi = 0;
+      soruyuEkranaBas();
+    }
+
+    function soruyuEkranaBas() {
+      const soru = aktifSorular[soruIndeksi];
+      mevcutSoruCevaplandi = false;
+
+      document.getElementById("soruSayac").textContent = `Soru ${soruIndeksi + 1} / ${aktifSorular.length}`;
+      document.getElementById("ilerlemeDolgu").style.width = `${(soruIndeksi / aktifSorular.length) * 100}%`;
+      document.getElementById("soruMetni").textContent = soru.soru;
+
+      const baglamEl = document.getElementById("soruBaglam");
+      const secenekListesi = document.getElementById("secenekListesi");
+      const acikUcluAlan = document.getElementById("acikUcluAlan");
+      const geriBildirim = document.getElementById("geriBildirim");
+      const sonrakiBtn = document.getElementById("sonrakiBtn");
+
+      geriBildirim.className = "geri-bildirim gizli";
+      geriBildirim.textContent = "";
+      sonrakiBtn.classList.add("gizli");
+
+      secenekListesi.innerHTML = "";
+      secenekListesi.classList.add("gizli");
+      acikUcluAlan.classList.add("gizli");
+      baglamEl.classList.add("gizli");
+
+      if (soru.tur === "test") {
+        document.getElementById("soruTipEtiket").textContent = "Test Sorusu";
+        secenekListesi.classList.remove("gizli");
+
+        soru.secenekler.forEach((metin, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "secenek-btn";
+          btn.textContent = `${String.fromCharCode(65 + idx)}. ${metin}`;
+          btn.onclick = () => testCevapla(idx, btn);
+          secenekListesi.appendChild(btn);
+        });
+      } else {
+        document.getElementById("soruTipEtiket").textContent = "Açık Uçlu (Maarif Modeli)";
+        baglamEl.textContent = soru.baglam;
+        baglamEl.classList.remove("gizli");
+        acikUcluAlan.classList.remove("gizli");
+
+        const girdi = document.getElementById("acikUcluCevap");
+        const kontrolBtn = document.getElementById("kontrolBtn");
+        girdi.value = "";
+        girdi.disabled = false;
+        kontrolBtn.disabled = false;
+      }
+    }
+
+    function testCevapla(secilenIdx, tiklananBtn) {
+      if (mevcutSoruCevaplandi) return;
+      mevcutSoruCevaplandi = true;
+
+      const soru = aktifSorular[soruIndeksi];
+      const butonlar = document.querySelectorAll(".secenek-btn");
+      butonlar.forEach((b) => (b.disabled = true));
+
+      const geriBildirim = document.getElementById("geriBildirim");
+      geriBildirim.classList.remove("gizli");
+
+      if (secilenIdx === soru.dogru) {
+        dogruSayisi++;
+        tiklananBtn.classList.add("dogru");
+        geriBildirim.classList.add("basarili");
+        geriBildirim.textContent = `Doğru! ${soru.aciklama}`;
+      } else {
+        tiklananBtn.classList.add("yanlis");
+        butonlar[soru.dogru].classList.add("dogru");
+        geriBildirim.classList.add("hatali");
+        geriBildirim.textContent = `Tam değil. ${soru.aciklama}`;
+        window.OdulSistemi?.hataKaydet({
+          mod: "seri",
+          konu: "Günlük Seri Test",
+          seviye: aktifSeviye,
+          soruMetni: soru.soru,
+          dogruCevap: soru.secenekler[soru.dogru],
+          kullaniciCevabi: soru.secenekler[secilenIdx],
+          aciklama: soru.aciklama || "",
+          secenekler: soru.secenekler
+        });
+      }
+
+      const sonrakiBtn = document.getElementById("sonrakiBtn");
+      sonrakiBtn.textContent = soruIndeksi === aktifSorular.length - 1 ? "Sonucu Gör →" : "Sonraki Soru →";
+      sonrakiBtn.classList.remove("gizli");
+    }
+
+    function acikUcluKontrolEt() {
+      if (mevcutSoruCevaplandi) return;
+
+      const girdi = document.getElementById("acikUcluCevap");
+      const hamYanit = girdi.value.trim();
+      const geriBildirim = document.getElementById("geriBildirim");
+
+      if (!hamYanit) {
+        geriBildirim.className = "geri-bildirim hatali";
+        geriBildirim.textContent = "Devam etmek için kısa bir yanıt yazmalısın.";
+        return;
+      }
+
+      const soru = aktifSorular[soruIndeksi];
+      const normalizeYanit = metniNormalizeEt(hamYanit);
+      const eslesenAnahtar = soru.anahtarKelimeler.some((k) =>
+        normalizeYanit.includes(metniNormalizeEt(k))
+      );
+      const uzunlukYeterli = hamYanit.length >= soru.minKarakter;
+
+      mevcutSoruCevaplandi = true;
+      girdi.disabled = true;
+      document.getElementById("kontrolBtn").disabled = true;
+      geriBildirim.classList.remove("gizli");
+
+      if (uzunlukYeterli && eslesenAnahtar) {
+        dogruSayisi++;
+        geriBildirim.classList.add("basarili");
+        geriBildirim.textContent = `Çok iyi! Örnek yanıt: "${soru.ornekYanit}"`;
+      } else if (uzunlukYeterli) {
+        dogruSayisi += 0.5;
+        geriBildirim.classList.add("basarili");
+        geriBildirim.textContent = `Kısmen kabul edildi (yarım puan). Örnek yanıt: "${soru.ornekYanit}"`;
+      } else {
+        geriBildirim.classList.add("hatali");
+        geriBildirim.textContent = `Biraz daha kısa/eksik kaldı. Örnek yanıt: "${soru.ornekYanit}"`;
+        window.OdulSistemi?.hataKaydet({
+          mod: "seri",
+          konu: "Maarif Bağlam Açık Uçlu",
+          seviye: aktifSeviye,
+          soruMetni: soru.soru,
+          dogruCevap: soru.ornekYanit,
+          kullaniciCevabi: hamYanit,
+          aciklama: soru.ipucu || ""
+        });
+      }
+
+      const sonrakiBtn = document.getElementById("sonrakiBtn");
+      sonrakiBtn.textContent = soruIndeksi === aktifSorular.length - 1 ? "Sonucu Gör →" : "Sonraki Soru →";
+      sonrakiBtn.classList.remove("gizli");
+    }
+
+    function sonrakiAdim() {
+      soruIndeksi++;
+      if (soruIndeksi < aktifSorular.length) {
+        soruyuEkranaBas();
+      } else {
+        ozetiGoster();
+      }
+    }
+
+    function ozetiGoster() {
+      document.getElementById("ilerlemeDolgu").style.width = "100%";
+      const basarili = dogruSayisi >= 2.5;
+      const bugun = window.KullaniciSistemi?.bugunTarihi?.() || (() => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      })();
+
+      // Önce eski güne ait kalıntı bayrakları temizle/senkronize et
+      window.KullaniciSistemi?.aktifHesapAl?.();
+
+      if (basarili) {
+        const mevcutSeri = Number(localStorage.getItem("learnitSeri")) || 0;
+        const zatenTamam =
+          localStorage.getItem("learnitBugunPratikTamam") === "true" &&
+          localStorage.getItem("learnitBugunPratikTarih") === bugun;
+        if (!zatenTamam) {
+          localStorage.setItem("learnitSeri", String(mevcutSeri + 1));
+          localStorage.setItem("learnitBugunPratikTamam", "true");
+          localStorage.setItem("learnitBugunPratikTarih", bugun);
+        }
+        window.KullaniciSistemi?.aktifHesapAl?.();
+      }
+
+      const guncelSeri = Number(localStorage.getItem("learnitSeri")) || 0;
+      const yuzde = Math.round((dogruSayisi / Math.max(1, aktifSorular.length)) * 100);
+      window.KullaniciSistemi?.oturumVerisiKaydet?.({
+        mod: "gunluk_seri",
+        seviye: aktifSeviye,
+        dogru: dogruSayisi,
+        yanlis: Math.max(0, aktifSorular.length - dogruSayisi),
+        atlanan: 0,
+        toplam: aktifSorular.length,
+        basariYuzde: yuzde,
+        sureSn: Math.max(1, Math.round((Date.now() - oturumBaslangic) / 1000))
+      });
+
+      const odul = window.OdulSistemi?.oturumOdullendir({
+        mod: "seri",
+        dogru: Math.round(dogruSayisi),
+        toplam: aktifSorular.length,
+        seviye: aktifSeviye,
+        seri: guncelSeri
+      });
+
+      const kart = document.getElementById("testKarti");
+      kart.innerHTML = `
+        <div class="ozet-kutu">
+          <div class="soru-tip-etiket">Günlük Seri Özeti</div>
+          <h1 class="soru-metni">${basarili ? "Harika iş! Serin güncellendi." : "Güzel deneme, bir adım daha!"}</h1>
+          <p class="ozet-skor">${dogruSayisi} / ${aktifSorular.length} puan</p>
+          ${odul ? `<p style="font-weight:800;color:#fde047;margin:6px 0 10px;">✨ +${odul.kazanilanXp} XP (${odul.rutbe.ad})</p>` : ""}
+          <p class="soru-baglam">
+            ${basarili
+              ? "Bugünkü pratik tamamlandı ve günlük serin kaydedildi."
+              : "Serinin artması için en az 2.5 puan toplamalısın."}
+          </p>
+          <div class="ozet-butonlar">
+            ${!basarili ? '<button type="button" class="kontrol-btn" onclick="window.location.reload()">Tekrar Dene</button>' : ""}
+            <button type="button" class="sonraki-btn" onclick="anaMenuyeDon()">Ana Menüye Dön</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function geriDonUyarisiAc() {
+      const modal = document.getElementById("geriDonModal");
+      if (modal) modal.classList.remove("gizli");
+    }
+
+    function geriDonUyarisiKapat() {
+      const modal = document.getElementById("geriDonModal");
+      if (modal) modal.classList.add("gizli");
+    }
+
+    function anaMenuyeDon() {
+      window.location.href = "anamenu.html";
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") geriDonUyarisiKapat();
+    });
+
+    document.getElementById("geriDonModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "geriDonModal") geriDonUyarisiKapat();
+    });
+
+    window.addEventListener("pageshow", kayitliGorunumuYukle);
+    kayitliGorunumuYukle();
+    sorulariHazirla();
+  </script>
+</body>
+</html>

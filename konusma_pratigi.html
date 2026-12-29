@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LearnIt Konuşma ve Telaffuz Pratiği: Günlük İngilizce ifadeleri dinle, seslendir ve anında geri bildirim al." />
+  <meta name="theme-color" content="#3b82f6" />
+  <title>LearnIt - Konuşma & Telaffuz Pratiği</title>
+  <link rel="icon" type="image/png" href="img/image.png" />
+
+  <script src="tema_senkron.js"></script>
+  <link rel="stylesheet" href="css/arkaplan.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: var(--aktif-tema-gradyan, linear-gradient(135deg, #acccf5 0%, #3b82f6 55%, #8f46cf 100%));
+    }
+    .ust-bar {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .geri-btn, .seviye-hap {
+      min-height: 46px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.58);
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(14px);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .geri-btn { cursor: pointer; transition: transform .18s, background .18s; }
+    .geri-btn:hover { transform: translateY(-2px); background: rgba(255,255,255,0.32); }
+
+    .kapsayici {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+    }
+    .sayfa-baslik { margin: 0 0 8px; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; }
+    .sayfa-alt { margin: 0 0 22px; opacity: 0.92; line-height: 1.5; }
+    .cam-kart {
+      padding: 28px;
+      border-radius: 28px;
+      border: 1.5px solid rgba(255,255,255,0.62);
+      background: linear-gradient(180deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.13) 100%);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 44px rgba(15,23,42,0.22);
+    }
+    .cam-kart, .sayfa-baslik, .sayfa-alt {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      animation: konusmaYavasGelis 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .cam-kart { animation-delay: 0.08s; }
+    @keyframes konusmaYavasGelis {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .kart-ust { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .etiket {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.25);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .hedef-cumle {
+      margin: 12px 0 8px;
+      font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+      font-weight: 800;
+      line-height: 1.38;
+    }
+    .turkce-ipucu {
+      margin: 0 0 18px;
+      font-size: 1rem;
+      opacity: 0.92;
+      font-style: italic;
+    }
+    .kontrol-satir {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .aksiyon-btn {
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255,255,255,0.58);
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform .15s, background .15s;
+    }
+    .aksiyon-btn:hover { background: rgba(255,255,255,0.3); transform: translateY(-1px); }
+    .aksiyon-btn.mikrofon { background: rgba(239,68,68,0.32); border-color: rgba(252,165,165,0.85); }
+    .aksiyon-btn.mikrofon.dinliyor { background: #ef4444; animation: nabiz 1s infinite; }
+    .aksiyon-btn.birincil { background: rgba(255,255,255,0.92); color: #0f172a; }
+    @keyframes nabiz { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    .sonuc-kutu {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(15,23,42,0.24);
+      border: 1px solid rgba(255,255,255,0.32);
+      margin-bottom: 16px;
+      min-height: 54px;
+      line-height: 1.5;
+    }
+    .alt-satir { display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="arka-plan-cizgiler" aria-hidden="true"></div>
+
+  <header class="ust-bar">
+    <button type="button" class="geri-btn" onclick="window.location.href='anamenu.html'">
+      ← Ana Menüye Dön
+    </button>
+    <div class="seviye-hap" id="seviyeHap">Orta Seviye</div>
+  </header>
+
+  <main class="kapsayici">
+    <h1 class="sayfa-baslik">Konuşma & Telaffuz Pratiği</h1>
+    <p class="sayfa-alt">
+      İngilizce konuşma özgüvenini artırmak için cümleleri önce dinle, ardından mikrofonla seslendir veya sesli tekrar et.
+    </p>
+
+    <section class="cam-kart" id="konusmaKart" aria-live="polite"></section>
+  </main>
+
+  <script src="kullanici_sistemi.js"></script>
+  <script src="gunluk_pratik_durum.js"></script>
+  <script src="odul_sistemi.js"></script>
+  <script>
+    const KONUSMA_HAVUZU = {
+      Baslangic: [
+        { baglam: "Günlük Selamlaşma", en: "Could you help me, please?", tr: "Bana yardım edebilir misiniz, lütfen?" },
+        { baglam: "Okul Hayatı", en: "I usually walk to school with my friend.", tr: "Genellikle okula arkadaşımla yürürüm." },
+        { baglam: "Yön Sorma", en: "Excuse me, where is the nearest library?", tr: "Affedersiniz, en yakın kütüphane nerede?" },
+        { baglam: "Günlük Rutin", en: "I read twenty pages every evening.", tr: "Her akşam yirmi sayfa okurum." },
+        { baglam: "Kibar İstek", en: "Can I have a glass of water, please?", tr: "Bir bardak su alabilir miyim, lütfen?" },
+        { baglam: "Plan Yapma", en: "Let's study together tomorrow afternoon.", tr: "Yarın öğleden sonra birlikte çalışalım." }
+      ],
+      Orta: [
+        { baglam: "Medya Okuryazarlığı", en: "We should always verify sources before sharing news.", tr: "Haber paylaşmadan önce kaynakları her zaman doğrulamalıyız." },
+        { baglam: "Dijital Sağlık", en: "Taking a break from screens improves my focus.", tr: "Ekranlara ara vermek odaklanmamı artırıyor." },
+        { baglam: "Sürdürülebilirlik", en: "Small daily habits can reduce plastic waste significantly.", tr: "Küçük günlük alışkanlıklar plastik atığı önemli ölçüde azaltabilir." },
+        { baglam: "İletişim ve Empati", en: "Active listening prevents many misunderstandings in class.", tr: "Etkin dinleme sınıftaki birçok yanlış anlaşılmayı önler." },
+        { baglam: "İşbirliği", en: "Although the task was challenging, our team succeeded.", tr: "Görev zorlu olmasına rağmen ekibimiz başardı." },
+        { baglam: "Problem Çözme", en: "Mistakes give us clear clues for improvement.", tr: "Hatalar bize gelişim için net ipuçları verir." }
+      ],
+      Ileri: [
+        { baglam: "Akademik İfade", en: "Consistent practice outweighs short bursts of intensity.", tr: "Tutarlı pratik, kısa süreli yoğun çabadan daha ağır basar." },
+        { baglam: "Yapay Zekâ Etiği", en: "Institutions must remain accountable for algorithmic outcomes.", tr: "Kurumlar algoritmik sonuçlardan sorumlu kalmalıdır." },
+        { baglam: "Bilimsel Düşünme", en: "Independent replication strengthens scientific credibility.", tr: "Bağımsız tekrarlanabilirlik bilimsel güvenilirliği güçlendirir." },
+        { baglam: "Bilişsel Tasarım", en: "Clear visual hierarchy reduces extraneous cognitive load.", tr: "Net görsel hiyerarşi dışsal bilişsel yükü azaltır." },
+        { baglam: "Kültürlerarası İletişim", en: "Context and politeness norms shape intended meaning.", tr: "Bağlam ve nezaket kuralları kastedilen anlamı şekillendirir." },
+        { baglam: "Çevre Politikası", en: "Resilient storage networks support renewable energy transition.", tr: "Dayanıklı depolama ağları yenilenebilir enerji dönüşümünü destekler." }
+      ]
+    };
+
+    const SEVIYE_AD = {
+      Baslangic: "Başlangıç (A1–A2)",
+      Orta: "Orta (B1–B2)",
+      Ileri: "İleri (C1–C2)"
+    };
+
+    let aktifSeviye = "Orta";
+    let cumleler = [];
+    let index = 0;
+    let tamamlananSayi = 0;
+    let mevcutTamam = false;
+    let oturumBaslangic = Date.now();
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function seviyeBul() {
+      const h = window.KullaniciSistemi?.aktifHesapAl?.();
+      const s = String(h?.seviye || "Orta").toLowerCase();
+      if (s.includes("ileri")) return "Ileri";
+      if (s.includes("bas")) return "Baslangic";
+      return "Orta";
+    }
+
+    function temizKelimeler(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s']/g, " ")
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    function benzerlikHesapla(hedef, soylenen) {
+      const hKel = temizKelimeler(hedef);
+      const sKel = new Set(temizKelimeler(soylenen));
+      if (!hKel.length) return 0;
+      const eslesen = hKel.filter((k) => sKel.has(k)).length;
+      return Math.round((eslesen / hKel.length) * 100);
+    }
+
+    function kartiCiz() {
+      const kart = document.getElementById("konusmaKart");
+      if (index >= cumleler.length) {
+        const yuzde = Math.round((tamamlananSayi / Math.max(1, cumleler.length)) * 100);
+        window.KullaniciSistemi?.oturumVerisiKaydet?.({
+          mod: "konusma",
+          seviye: aktifSeviye,
+          dogru: tamamlananSayi,
+          yanlis: cumleler.length - tamamlananSayi,
+          atlanan: 0,
+          toplam: cumleler.length,
+          basariYuzde: yuzde,
+          sureSn: Math.max(1, Math.round((Date.now() - oturumBaslangic) / 1000))
+        });
+        const odul = window.OdulSistemi?.oturumOdullendir({
+          mod: "konusma",
+          dogru: tamamlananSayi,
+          toplam: cumleler.length,
+          seviye: aktifSeviye
+        });
+
+        kart.innerHTML = `
+          <div style="text-align:center;padding:18px 8px;">
+            <h2 style="margin:0 0 10px;font-size:1.6rem;">🎙️ Konuşma Pratiği Tamamlandı!</h2>
+            <p style="opacity:0.92;margin:0 0 14px;">${cumleler.length} ifadeden <strong>${tamamlananSayi}</strong> tanesini başarıyla seslendirdin (%${yuzde}).</p>
+            ${odul ? `<p style="font-weight:800;color:#fde047;margin:0 0 18px;">✨ +${odul.kazanilanXp} XP kazandın (${odul.rutbe.ad})</p>` : ""}
+            <div class="alt-satir" style="justify-content:center;">
+              <button type="button" class="aksiyon-btn" onclick="window.location.reload()">Tekrar Çalış</button>
+              <button type="button" class="aksiyon-btn birincil" onclick="window.location.href='anamenu.html'">Ana Menüye Dön</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const item = cumleler[index];
+      mevcutTamam = false;
+      const micDestek = Boolean(SpeechRec);
+
+      kart.innerHTML = `
+        <div class="kart-ust">
+          <span class="etiket">${item.baglam}</span>
+          <span class="etiket">İfade ${index + 1} / ${cumleler.length}</span>
+        </div>
+        <p class="hedef-cumle">${item.en}</p>
+        <p class="turkce-ipucu">Anlamı: ${item.tr}</p>
+
+        <div class="kontrol-satir">
+          <button type="button" class="aksiyon-btn" onclick="dinle(0.95)">🔊 Normal Dinle</button>
+          <button type="button" class="aksiyon-btn" onclick="dinle(0.72)">🐢 Yavaş Dinle</button>
+          ${
+            micDestek
+              ? `<button type="button" class="aksiyon-btn mikrofon" id="micBtn" onclick="mikrofonlaTest()">🎙️ Mikrofonla Konuş</button>`
+              : ""
+          }
+          <button type="button" class="aksiyon-btn" onclick="sesliTekrarOnayla()">✓ Sesli Tekrar Ettim</button>
+        </div>
+
+        <div class="sonuc-kutu" id="konusmaSonuc">
+          ${
+            micDestek
+              ? "Cümleyi dinledikten sonra 'Mikrofonla Konuş' butonuna basıp İngilizce oku."
+              : "Tarayıcın canlı mikrofon tanımayı desteklemiyor; cümleyi dinleyip yüksek sesle tekrar ettikten sonra 'Sesli Tekrar Ettim' butonuna bas."
+          }
+        </div>
+
+        <div class="alt-satir">
+          <button type="button" class="aksiyon-btn birincil" id="sonrakiBtn" onclick="sonraki()" disabled>
+            ${index === cumleler.length - 1 ? "Pratiği Bitir →" : "Sonraki İfade →"}
+          </button>
+        </div>
+      `;
+    }
+
+    function dinle(hiz) {
+      const item = cumleler[index];
+      if (!item) return;
+      window.OdulSistemi?.sesliOku(item.en, hiz, "en-US");
+    }
+
+    function sesliTekrarOnayla() {
+      if (!mevcutTamam) {
+        mevcutTamam = true;
+        tamamlananSayi += 1;
+      }
+      document.getElementById("konusmaSonuc").innerHTML =
+        `<span style="color:#bbf7d0;font-weight:700;">✓ Harika! Sesli tekrar kaydedildi. Bir sonraki ifadeye geçebilirsin.</span>`;
+      document.getElementById("sonrakiBtn").disabled = false;
+    }
+
+    function mikrofonlaTest() {
+      if (!SpeechRec) return;
+      const item = cumleler[index];
+      const micBtn = document.getElementById("micBtn");
+      const sonucEl = document.getElementById("konusmaSonuc");
+
+      const rec = new SpeechRec();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      micBtn.classList.add("dinliyor");
+      micBtn.textContent = "🎙️ Dinleniyor...";
+      sonucEl.textContent = "Şimdi cümleyi net bir şekilde oku...";
+
+      rec.onresult = (event) => {
+        const transkript = event.results?.[0]?.[0]?.transcript || "";
+        const oran = benzerlikHesapla(item.en, transkript);
+        if (oran >= 55 && !mevcutTamam) {
+          mevcutTamam = true;
+          tamamlananSayi += 1;
+        }
+        sonucEl.innerHTML = `
+          <div><strong>Algılanan:</strong> "${transkript}"</div>
+          <div style="margin-top:4px;font-weight:700;color:${oran >= 55 ? "#bbf7d0" : "#fde047"};">
+            Telaffuz Eşleşmesi: %${oran} ${oran >= 55 ? "— Çok iyi!" : "— Tekrar deneyebilir veya sesli tekrar olarak onaylayabilirsin."}
+          </div>
+        `;
+        document.getElementById("sonrakiBtn").disabled = false;
+      };
+
+      rec.onerror = () => {
+        sonucEl.textContent = "Mikrofon izni verilmedi veya ses algılanamadı. Dinleyip 'Sesli Tekrar Ettim' ile devam edebilirsin.";
+      };
+
+      rec.onend = () => {
+        micBtn.classList.remove("dinliyor");
+        micBtn.textContent = "🎙️ Mikrofonla Konuş";
+      };
+
+      try {
+        rec.start();
+      } catch {
+        micBtn.classList.remove("dinliyor");
+      }
+    }
+
+    function sonraki() {
+      index += 1;
+      kartiCiz();
+    }
+
+    aktifSeviye = seviyeBul();
+    document.getElementById("seviyeHap").textContent = SEVIYE_AD[aktifSeviye] || SEVIYE_AD.Orta;
+    cumleler = (KONUSMA_HAVUZU[aktifSeviye] || KONUSMA_HAVUZU.Orta).slice();
+    kartiCiz();
+  </script>
+</body>
+</html>

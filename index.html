@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LearnIt: Türkiye Yüzyılı Maarif Modeli uyumlu, bağlam temelli ve oyunlaştırılmış İngilizce öğrenme platformu." />
+  <meta name="theme-color" content="#3b82f6" />
+  <link rel="canonical" href="https://learnitproje.github.io/" />
+  <meta property="og:title" content="LearnIt — Bağlam Temelli İngilizce Öğrenme Platformu" />
+  <meta property="og:description" content="Türkiye Yüzyılı Maarif Modeli uyumlu, oyunlaştırılmış İngilizce öğrenme web uygulaması." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://learnitproje.github.io/" />
+  <title>LearnIt</title>
+
+  <script>
+    // Profil daha önce tamamlandıysa doğrudan Ana Menü'ye geç
+    (function erkenYonlendir() {
+      try {
+        const kayitliHam = localStorage.getItem("learnitProfil");
+        if (!kayitliHam) return;
+        const kayitliProfil = JSON.parse(kayitliHam);
+        if (kayitliProfil && kayitliProfil.tamamlandi) {
+          window.location.replace("anamenu.html");
+        }
+      } catch (err) {
+        console.error("Profil kaydı kontrol edilemedi:", err);
+      }
+    })();
+  </script>
+
+<script src="tema_senkron.js"></script>
+  <link rel="stylesheet" href="css/arkaplan.css" />
+  <link rel="stylesheet" href="css/giris.css" />
+  <link rel="stylesheet" href="css/hakkinda.css" />
+  <link rel="stylesheet" href="css/cinsiyet.css" />
+  <link rel="stylesheet" href="css/isim.css" />
+  <link rel="icon" type="image/png" href="img/image.png" />
+  <link rel="stylesheet" href="css/seviye.css" />
+  <style>
+    .giris-ikincil-btn{margin-top:12px;background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.42);border-radius:999px;padding:10px 22px;font-family:inherit;font-size:0.95rem;font-weight:600;cursor:pointer;backdrop-filter:blur(8px);transition:transform .15s,background .15s;}
+    .giris-ikincil-btn:hover{background:rgba(255,255,255,0.28);transform:translateY(-1px);}
+    .giris-modal-katman{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.55);backdrop-filter:blur(8px);z-index:9999;padding:16px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 0.4s ease, visibility 0.4s ease;}
+    .giris-modal-katman.acik{opacity:1;visibility:visible;pointer-events:auto;}
+    .giris-modal-kutu{width:100%;max-width:420px;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.38);border-radius:24px;padding:28px;color:#fff;box-shadow:0 24px 60px rgba(0,0,0,0.32);backdrop-filter:blur(18px);transform:translateY(14px) scale(0.97);transition:transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);}
+    .giris-modal-katman.acik .giris-modal-kutu{transform:translateY(0) scale(1);}
+    .giris-modal-baslik{margin:0 0 6px;font-size:1.5rem;font-weight:800;}
+    .giris-modal-alt{margin:0 0 18px;font-size:0.9rem;opacity:0.88;line-height:1.45;}
+    .giris-alan-etiket{display:block;font-size:0.85rem;font-weight:600;margin:10px 0 5px;}
+    .giris-modal-input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.2);color:#fff;font-family:inherit;font-size:1rem;outline:none;}
+    .giris-modal-input::placeholder{color:rgba(255,255,255,0.72);}
+    .giris-modal-hata{min-height:20px;margin:10px 0 0;font-size:0.88rem;color:#fecaca;font-weight:600;}
+    .giris-modal-butonlar{display:flex;gap:10px;margin-top:16px;justify-content:flex-end;}
+    .sifre-ek-kutu{width:100%;margin-top:12px;}
+    .sifre-ek-input{width:100%;box-sizing:border-box;}
+    .kayitli-hesap-ipucu{margin-top:14px;font-size:0.82rem;opacity:0.88;}
+
+    .karsilama-kutusu {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 14px !important;
+    }
+    .karsilama-aksiyonlar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .giris-ikincil-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 0 !important;
+      padding: 11px 24px !important;
+      border-radius: 999px !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+      background: rgba(15, 23, 42, 0.22) !important;
+      color: #ffffff !important;
+      font-family: inherit;
+      font-size: 0.94rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .giris-ikincil-btn:hover {
+      background: rgba(255, 255, 255, 0.24) !important;
+      border-color: rgba(255, 255, 255, 0.9) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .giris-ikincil-btn:active {
+      transform: translateY(0);
+    }
+    .giris-modal-alt-italik {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      font-style: italic;
+      opacity: 0.9;
+      line-height: 1.45;
+    }
+    .giris-gonder-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 7px !important;
+      margin: 0 !important;
+      padding: 10px 22px !important;
+      font-size: 0.95rem !important;
+    }
+    .onam-satir {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 680px;
+      margin: 0 0 18px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: rgba(255, 255, 255, 0.95);
+      font-size: 0.9rem;
+      line-height: 1.45;
+      cursor: pointer;
+      text-align: left;
+    }
+    .onam-satir input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #38bdf8;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .hakkinda-devam-butonu:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+    .seviye-test-tetik {
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .seviye-test-tetik:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+    .seviye-quiz-secenek {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .seviye-quiz-secenek:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: #ffffff;
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" /></noscript>
+</head>
+<body>
+
+  <!-- 1. Karşılama ekranı -->
+  <main class="karsilama-kutusu" id="karsilamaKutusu">
+    <h1 class="hosgeldiniz-baslik">Hoş geldiniz!</h1>
+    <div class="karsilama-aksiyonlar">
+      <button type="button" class="devam-butonu" onclick="devamEt()">
+        <span>Devam ediniz</span>
+        <svg class="ok-ikon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M4 9h9V4l8 8-8 8v-5H4V9z" />
+        </svg>
+      </button>
+      <button type="button" class="giris-ikincil-btn" onclick="girisModalAc()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+          <polyline points="10 17 15 12 10 7"></polyline>
+          <line x1="15" y1="12" x2="3" y2="12"></line>
+        </svg>
+        <span>Zaten bir hesabım var · Giriş Yap</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Sol üst marka alanı -->
+  <div class="sol-alt-marka">
+   <div class="logo-kutu">
+      <img src="img/image.png" alt="LearnIt Logo" width="48" height="48" decoding="async" />
+    </div>
+    <span class="marka-adi">LearnIt</span>
+  </div>
+
+  <!-- 2. Sitemiz Hakkında ekranı -->
+  <section class="hakkinda-ekrani" id="hakkindaEkrani" aria-label="Sitemiz Hakkında">
+    <div class="hakkinda-icerik">
+      <h2 class="hakkinda-baslik">Sitemiz Hakkında</h2>
+      <div class="hakkinda-ayirici"></div>
+
+      <div class="hakkinda-kutu" id="hakkindaKutu">
+        <ul>
+          <li><strong>Proje Amacı ve Kapsamı:</strong> LearnIt, Ethnologue 2026 verilerine göre dünyada en çok konuşulan dil olan İngilizceyi Türkiye Yüzyılı Maarif Modeli (TYMM) değer ve beceri çerçevesine uygun, bağlam temelli ve oyunlaştırılmış biçimde öğreten bir web platformudur.</li>
+          <li><strong>TÜBİTAK 2204-A Bilimsel Araştırma Beyanı:</strong> Bu yazılım, TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri Yarışması kapsamında eğitim teknolojilerinin etkinliğini incelemek amacıyla geliştirilen akademik bir prototiptir.</li>
+          <li><strong>CEFR Seviyelendirme ve Kişiselleştirme:</strong> Avrupa Dilleri Ortak Çerçeve Programı (CEFR) temel alınarak A1–A2 (Başlangıç), B1–B2 (Orta) ve C1–C2 (İleri) düzeylerinde sorular sunulur; yaptığınız hatalar Hata Defteri'ne kaydedilerek size özel tekrar oturumları oluşturulur.</li>
+          <li><strong>KVKK ve Veri Gizliliği:</strong> Girdiğiniz ad, seviye ve pratik verileri <u>yalnızca kendi cihazınızdaki tarayıcı belleğinde (localStorage)</u> tutulur; harici bir sunucuya veya üçüncü taraflara gönderilmez.</li>
+          <li><strong>Gönüllü Katılım ve Takma Ad Önerisi:</strong> Uygulamayı denerken gerçek ad-soyad yerine takma ad kullanmanız önerilir. İsteğe bağlı olarak gelişim verilerinizi anonimleştirilmiş CSV raporu biçiminde dışa aktarabilirsiniz.</li>
+        </ul>
+      </div>
+
+      <label class="onam-satir" for="hakkindaOnayCheck">
+        <input type="checkbox" id="hakkindaOnayCheck" onchange="onamDurumuGuncelle()" />
+        <span>Bilgilendirme ve gizlilik ilkelerini okudum; verilerimin yalnızca yerel tarayıcımda işlenmesini ve gönüllü katılım koşullarını kabul ediyorum.</span>
+      </label>
+
+      <button type="button" class="devam-butonu hakkinda-devam-butonu" id="hakkindaDevamBtn" onclick="hakkindaOnayla()" disabled>
+        <span>Devam ediniz</span>
+        <svg class="ok-ikon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M4 9h9V4l8 8-8 8v-5H4V9z" />
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. Cinsiyet seçim ekranı -->
+  <section class="cinsiyet-ekrani" id="cinsiyetEkrani" aria-label="Cinsiyet Seçimi">
+    <div class="cinsiyet-icerik">
+      <div class="cinsiyet-sol">
+        <h2 class="cinsiyet-soru">Cinsiyetiniz?</h2>
+        <p class="cinsiyet-not">
+          *İsteğe bağlıdır; yalnızca <u>yerel profilinizde</u> saklanır ve dış sunuculara aktarılmaz.
+        </p>
+      </div>
+
+      <div class="dikey-ayirici"></div>
+
+      <div class="cinsiyet-secenekler">
+        <button type="button" class="secenek-satir" onclick="cinsiyetSec(this, 'Erkek')">
+          <span class="secenek-daire"></span>
+          <span>Erkek</span>
+        </button>
+
+        <button type="button" class="secenek-satir" onclick="cinsiyetSec(this, 'Kız')">
+          <span class="secenek-daire"></span>
+          <span>Kız</span>
+        </button>
+
+        <button type="button" class="secenek-satir" onclick="cinsiyetSec(this, 'Belirtmek İstemiyorum')">
+          <span class="secenek-daire"></span>
+          <span>Belirtmek İstemiyorum</span>
+        </button>
+
+        <button type="button" class="devam-butonu cinsiyet-devam-butonu" id="cinsiyetDevamBtn" onclick="cinsiyetOnayla()">
+          <span>Devam ediniz</span>
+          <svg class="ok-ikon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 9h9V4l8 8-8 8v-5H4V9z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Kullanıcı adı ekranı -->
+  <section class="isim-ekrani" id="isimEkrani" aria-label="Kullanıcı İsmi">
+    <div class="isim-icerik">
+      <div class="isim-sol">
+        <h2 class="isim-soru">İsminiz nedir?</h2>
+        <p class="isim-not">
+          *Size hitap edebilmemiz ve profilinizi oluşturabilmemiz için kullanılacaktır.
+        </p>
+      </div>
+
+      <div class="dikey-ayirici"></div>
+
+      <div class="isim-form-alani">
+        <input
+          type="text"
+          class="isim-giris-kutusu"
+          id="kullaniciIsimInput"
+          placeholder="İsminizi yazınız..."
+          autocomplete="off"
+          oninput="isimKontrol()"
+          onkeydown="isimEnterKontrol(event)"
+        />
+
+        <div class="sifre-ek-kutu">
+          <input
+            type="password"
+            class="isim-giris-kutusu sifre-ek-input"
+            id="kullaniciSifreInput"
+            placeholder="Hesap şifresi belirle (en az 4 karakter)"
+            autocomplete="new-password"
+            oninput="isimKontrol()"
+            onkeydown="isimEnterKontrol(event)"
+          />
+        </div>
+        <p class="isim-uyari" id="isimUyari" role="alert"></p>
+
+        <button type="button" class="devam-butonu isim-devam-butonu" id="isimDevamBtn" onclick="isimOnayla()">
+          <span>Devam ediniz</span>
+          <svg class="ok-ikon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 9h9V4l8 8-8 8v-5H4V9z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Seviye seçim ekranı -->
+  <section class="seviye-ekrani" id="seviyeEkrani" aria-label="İngilizce Seviye Seçimi">
+    <div class="seviye-icerik">
+
+      <div class="seviye-sol">
+        <svg class="seviye-yildiz" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path
+            d="M32 4C34.5 20 44 29.5 60 32C44 34.5 34.5 44 32 60C29.5 44 20 34.5 4 32C20 29.5 29.5 20 32 4Z"
+            fill="rgba(255, 255, 255, 0.25)"
+            stroke="rgba(255, 255, 255, 0.95)"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div class="seviye-sol-metinler">
+          <span class="seviye-ust-yazi">Son bir adım daha!</span>
+          <span class="seviye-kullanici-ismi" id="seviyeIsimGosterge">"isim"</span>
+        </div>
+      </div>
+
+      <div class="seviye-sag">
+        <h2 class="seviye-baslik">Lütfen İngilizce seviyeni seç</h2>
+        <div class="seviye-ayirici"></div>
+        <button type="button" class="seviye-test-tetik" onclick="seviyeTestiAc()">
+          🧭 Seviyeni Bilmiyor Musun? 6 Soruluk Mini Test Çöz
+        </button>
+
+        <div class="seviye-kartlar">
+          <button type="button" class="seviye-kart" data-seviye="Baslangic" onclick="seviyeSec(this, 'Baslangic')">
+            <span class="kart-baslik">Başlangıç Seviyesi</span>
+            <div class="kart-sembol-kutu">
+              <svg class="kart-sembol" viewBox="0 0 48 48" fill="none">
+                <polygon points="24,6 42,24 24,42 6,24" fill="rgba(125,211,252,0.35)" stroke="#e0f2fe" stroke-width="2.5" stroke-linejoin="round" />
+                <polygon points="24,14 34,24 24,34 14,24" stroke="rgba(255,255,255,0.75)" stroke-width="1.5" />
+              </svg>
+            </div>
+            <span class="kart-aciklama">*CEFR A1–A2 temel günlük iletişim düzeyidir</span>
+          </button>
+
+          <button type="button" class="seviye-kart" data-seviye="Orta" onclick="seviyeSec(this, 'Orta')">
+            <span class="kart-baslik">Orta Seviye</span>
+            <div class="kart-sembol-kutu">
+              <svg class="kart-sembol" viewBox="0 0 48 48" fill="none">
+                <polygon points="24,4 41,14 41,34 24,44 7,34 7,14" fill="rgba(165,180,252,0.38)" stroke="#eef2ff" stroke-width="2.5" stroke-linejoin="round" />
+                <polygon points="24,12 34,18 34,30 24,36 14,30 14,18" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" />
+                <line x1="24" y1="4" x2="24" y2="44" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" />
+              </svg>
+            </div>
+            <span class="kart-aciklama">*CEFR B1–B2 bağımsız bağlamsal düzeydir</span>
+          </button>
+
+          <button type="button" class="seviye-kart" data-seviye="Ileri" onclick="seviyeSec(this, 'Ileri')">
+            <span class="kart-baslik">İleri Seviye</span>
+            <div class="kart-sembol-kutu">
+              <svg class="kart-sembol" viewBox="0 0 48 48" fill="none">
+                <polygon points="15,8 33,8 43,19 24,42 5,19" fill="rgba(233,213,255,0.42)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                <polyline points="5,19 43,19" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" />
+                <polyline points="15,8 19,19 24,42 29,19 33,8" stroke="rgba(255,255,255,0.85)" stroke-width="1.6" stroke-linejoin="round" />
+                <circle cx="38" cy="9" r="1.8" fill="#ffffff" />
+                <circle cx="10" cy="10" r="1.4" fill="#ffffff" />
+              </svg>
+            </div>
+            <span class="kart-aciklama">*CEFR C1–C2 akademik yetkinlik düzeyidir</span>
+          </button>
+        </div>
+
+        <button type="button" class="seviye-tamam-butonu" id="seviyeDevamBtn" onclick="seviyeOnayla()">
+          <span>Hepsi tamam, siteye geçebilirsiniz</span>
+          <svg class="tamam-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <script src="guvenlik_filtresi.js"></script>
+  <script src="kullanici_sistemi.js"></script>
+  <script>
+    let seciliCinsiyet = null;
+    let kullaniciIsmi = "";
+    let kullaniciSifresi = "";
+    let seciliSeviye = null;
+
+    function ekranGecis(mevcutId, sonrakiId, odaklanacakElemanId = null) {
+      const mevcut = document.getElementById(mevcutId);
+      const sonraki = document.getElementById(sonrakiId);
+
+      mevcut.style.animation = "asagiKaybol 0.65s ease-in forwards";
+      mevcut.style.pointerEvents = "none";
+
+      setTimeout(() => {
+        mevcut.style.display = "none";
+        mevcut.classList.remove("aktif");
+        sonraki.classList.add("aktif");
+
+        if (odaklanacakElemanId) {
+          document.getElementById(odaklanacakElemanId)?.focus();
+        }
+      }, 650);
+    }
+
+    function devamEt() {
+      const karsilama = document.getElementById("karsilamaKutusu");
+      const hakkindaEkrani = document.getElementById("hakkindaEkrani");
+
+      karsilama.classList.add("cikis-animasyonu");
+
+      setTimeout(() => {
+        karsilama.style.display = "none";
+        hakkindaEkrani.classList.add("aktif");
+      }, 850);
+    }
+
+    function onamDurumuGuncelle() {
+      const check = document.getElementById("hakkindaOnayCheck");
+      const btn = document.getElementById("hakkindaDevamBtn");
+      if (btn && check) btn.disabled = !check.checked;
+    }
+
+    function hakkindaOnayla() {
+      const check = document.getElementById("hakkindaOnayCheck");
+      if (check && !check.checked) return;
+      ekranGecis("hakkindaEkrani", "cinsiyetEkrani");
+    }
+
+    function cinsiyetSec(butonElemani, secim) {
+      seciliCinsiyet = secim;
+
+      document.querySelectorAll(".secenek-satir").forEach((btn) => {
+        btn.classList.remove("secili", "secili-erkek", "secili-kiz", "secili-diger");
+      });
+
+      if (secim === "Erkek") {
+        butonElemani.classList.add("secili-erkek");
+      } else if (secim === "Kız") {
+        butonElemani.classList.add("secili-kiz");
+      } else {
+        butonElemani.classList.add("secili-diger");
+      }
+
+      document.getElementById("cinsiyetDevamBtn").classList.add("gorunur");
+    }
+
+    function cinsiyetOnayla() {
+      if (!seciliCinsiyet) return;
+      ekranGecis("cinsiyetEkrani", "isimEkrani", "kullaniciIsimInput");
+    }
+
+    function isimGecerliMi(isim) {
+      return isim.length >= 4 && isim.length <= 12;
+    }
+
+    function isimKontrol() {
+      const isimInput = document.getElementById("kullaniciIsimInput");
+      const sifreInput = document.getElementById("kullaniciSifreInput");
+      const isimBtn = document.getElementById("isimDevamBtn");
+      const uyariEl = document.getElementById("isimUyari");
+      const temizIsim = isimInput.value.trim();
+      const sifre = sifreInput ? sifreInput.value : "";
+
+      isimBtn.classList.remove("kilitli", "aktif-buton");
+      isimInput.classList.remove("hatali");
+
+      if (temizIsim.length === 0 && sifre.length === 0) {
+        uyariEl.textContent = "";
+        uyariEl.classList.remove("gorunur");
+        return;
+      }
+
+      if (temizIsim.length < 4) {
+        uyariEl.textContent = "Kullanıcı adı en az 4 karakter olmalıdır.";
+        uyariEl.classList.add("gorunur");
+        isimInput.classList.add("hatali");
+        isimBtn.classList.add("kilitli");
+        return;
+      }
+
+      if (temizIsim.length > 12) {
+        uyariEl.textContent = "Kullanıcı adı en fazla 12 karakter olabilir.";
+        uyariEl.classList.add("gorunur");
+        isimInput.classList.add("hatali");
+        isimBtn.classList.add("kilitli");
+        return;
+      }
+
+      const isimFiltre = window.GuvenlikFiltresi?.kontrolEt?.(temizIsim);
+      if (isimFiltre && !isimFiltre.temiz) {
+        uyariEl.textContent = "Kullanıcı adında uygunsuz ifade kullanılamaz.";
+        uyariEl.classList.add("gorunur");
+        isimInput.classList.add("hatali");
+        isimBtn.classList.add("kilitli");
+        return;
+      }
+
+      const mevcutlar = window.KullaniciSistemi?.tumHesaplariAl?.() || [];
+      const yeniAnahtar = window.KullaniciSistemi?.anahtarNormalizeEt?.(temizIsim) || temizIsim.toLowerCase();
+      if (mevcutlar.some((h) => h.kullaniciAnahtari === yeniAnahtar)) {
+        uyariEl.textContent = "Bu kullanıcı adı kayıtlı. Karşılama ekranından Giriş Yapabilirsin.";
+        uyariEl.classList.add("gorunur");
+        isimInput.classList.add("hatali");
+        isimBtn.classList.add("kilitli");
+        return;
+      }
+
+      if (sifre.length < 4) {
+        uyariEl.textContent = "Şifre en az 4 karakter olmalıdır.";
+        uyariEl.classList.add("gorunur");
+        isimBtn.classList.add("kilitli");
+        return;
+      }
+
+      uyariEl.textContent = "";
+      uyariEl.classList.remove("gorunur");
+      isimBtn.classList.add("aktif-buton");
+    }
+
+    function isimEnterKontrol(olay) {
+      if (olay.key === "Enter") {
+        isimOnayla();
+      }
+    }
+
+    function isimOnayla() {
+      const isimInput = document.getElementById("kullaniciIsimInput");
+      const isimBtn = document.getElementById("isimDevamBtn");
+      const uyariEl = document.getElementById("isimUyari");
+      const temizIsim = isimInput.value.trim();
+      const sifre = document.getElementById("kullaniciSifreInput")?.value || "";
+      if (!isimGecerliMi(temizIsim) || sifre.length < 4) {
+        isimKontrol();
+        return;
+      }
+
+      const isimFiltre = window.GuvenlikFiltresi?.kontrolEt?.(temizIsim);
+      if (isimFiltre && !isimFiltre.temiz) {
+        uyariEl.textContent = "Kullanıcı adında uygunsuz ifade kullanılamaz.";
+        uyariEl.classList.add("gorunur");
+        isimInput.classList.add("hatali");
+        isimBtn.classList.add("kilitli");
+        return;
+      }
+
+      const mevcutlar = window.KullaniciSistemi?.tumHesaplariAl?.() || [];
+      const yeniAnahtar = window.KullaniciSistemi?.anahtarNormalizeEt?.(temizIsim) || temizIsim.toLowerCase();
+      if (mevcutlar.some((h) => h.kullaniciAnahtari === yeniAnahtar)) {
+        isimKontrol();
+        return;
+      }
+
+      kullaniciIsmi = temizIsim;
+      kullaniciSifresi = sifre;
+      document.getElementById("seviyeIsimGosterge").textContent = `"${kullaniciIsmi}"`;
+      ekranGecis("isimEkrani", "seviyeEkrani");
+    }
+
+    function girisModalAc() {
+      const modal = document.getElementById("girisModalKatman");
+      const hata = document.getElementById("girisModalHata");
+      const bilgi = document.getElementById("kayitliHesapSayisiNot");
+      if (hata) hata.textContent = "";
+      const hesaplar = window.KullaniciSistemi?.tumHesaplariAl?.() || [];
+      if (bilgi) {
+        bilgi.textContent = hesaplar.length
+          ? `Bu cihazda kayıtlı ${hesaplar.length} hesap bulunuyor.`
+          : "Bu cihazda henüz kayıtlı hesap yok. 'Devam ediniz' ile ilk hesabını oluşturabilirsin.";
+      }
+      modal?.classList.add("acik");
+      document.getElementById("girisIsimInput")?.focus();
+    }
+
+    function girisModalKapat() {
+      document.getElementById("girisModalKatman")?.classList.remove("acik");
+    }
+
+    async function mevcutHesaplaGiris(event) {
+      event.preventDefault();
+      const isim = document.getElementById("girisIsimInput").value.trim();
+      const sifre = document.getElementById("girisSifreInput").value;
+      const hata = document.getElementById("girisModalHata");
+
+      const sonuc = await window.KullaniciSistemi.girisYap(isim, sifre);
+      if (!sonuc.ok) {
+        hata.textContent = sonuc.mesaj;
+        return;
+      }
+      window.location.replace("anamenu.html");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        girisModalKapat();
+        seviyeTestiKapat();
+      }
+    });
+
+    const SEVIYE_MINI_TEST = [
+      {
+        duzey: "A1–A2",
+        soru: "1. She ___ to school by bus every morning.",
+        secenekler: ["goes", "go", "going", "gone"],
+        dogru: 0
+      },
+      {
+        duzey: "A1–A2",
+        soru: "2. What is the opposite of 'expensive'?",
+        secenekler: ["heavy", "cheap", "empty", "noisy"],
+        dogru: 1
+      },
+      {
+        duzey: "B1–B2",
+        soru: "3. ___ the rain was heavy, we arrived on time.",
+        secenekler: ["Because", "Therefore", "Although", "Unless"],
+        dogru: 2
+      },
+      {
+        duzey: "B1–B2",
+        soru: "4. We need to ___ the meeting until Friday.",
+        secenekler: ["put off", "take after", "run out", "turn on"],
+        dogru: 0
+      },
+      {
+        duzey: "C1–C2",
+        soru: "5. Rarely ___ such a well-structured experiment.",
+        secenekler: ["we have seen", "have we seen", "did we saw", "we saw"],
+        dogru: 1
+      },
+      {
+        duzey: "C1–C2",
+        soru: "6. Researchers must ___ their claims with reliable data.",
+        secenekler: ["fabricate", "dilute", "substantiate", "evade"],
+        dogru: 2
+      }
+    ];
+    let miniTestIndex = 0;
+    let miniTestPuan = 0;
+
+    function seviyeTestiAc() {
+      miniTestIndex = 0;
+      miniTestPuan = 0;
+      document.getElementById("seviyeTestModal")?.classList.add("acik");
+      seviyeTestiSoruyuCiz();
+    }
+
+    function seviyeTestiKapat() {
+      document.getElementById("seviyeTestModal")?.classList.remove("acik");
+    }
+
+    function seviyeTestiSoruyuCiz() {
+      const alan = document.getElementById("seviyeTestIcerik");
+      if (!alan) return;
+      if (miniTestIndex >= SEVIYE_MINI_TEST.length) {
+        const onerilen = miniTestPuan >= 5 ? "Ileri" : miniTestPuan >= 3 ? "Orta" : "Baslangic";
+        const etiket = onerilen === "Ileri" ? "İleri Seviye (C1–C2)" : onerilen === "Orta" ? "Orta Seviye (B1–B2)" : "Başlangıç Seviyesi (A1–A2)";
+        const kart = document.querySelector(`.seviye-kart[data-seviye="${onerilen}"]`);
+        if (kart) seviyeSec(kart, onerilen);
+        alan.innerHTML = `
+          <p style="font-size:1.05rem;font-weight:700;margin:8px 0;">6 sorudan ${miniTestPuan} doğru yaptın!</p>
+          <p style="opacity:0.92;margin:0 0 16px;">CEFR ölçütüne göre önerilen düzey: <strong>${etiket}</strong> (senin için seçildi).</p>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="devam-butonu giris-gonder-btn" onclick="seviyeTestiKapat()">Tamam</button>
+          </div>
+        `;
+        return;
+      }
+
+      const s = SEVIYE_MINI_TEST[miniTestIndex];
+      alan.innerHTML = `
+        <p style="font-size:0.8rem;opacity:0.82;margin:0 0 6px;">Düzey: ${s.duzey} · Soru ${miniTestIndex + 1} / ${SEVIYE_MINI_TEST.length}</p>
+        <p style="font-size:1.02rem;font-weight:700;margin:0 0 14px;line-height:1.45;">${s.soru}</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${s.secenekler.map((metin, idx) => `<button type="button" class="seviye-quiz-secenek" onclick="miniTestCevapla(${idx})">${String.fromCharCode(65 + idx)}. ${metin}</button>`).join("")}
+        </div>
+      `;
+    }
+
+    function miniTestCevapla(secilen) {
+      if (secilen === SEVIYE_MINI_TEST[miniTestIndex].dogru) {
+        miniTestPuan += 1;
+      }
+      miniTestIndex += 1;
+      seviyeTestiSoruyuCiz();
+    }
+
+    function seviyeSec(kartElemani, seviye) {
+      seciliSeviye = seviye;
+
+      document.querySelectorAll(".seviye-kart").forEach((kart) => {
+        kart.classList.remove("secili-baslangic", "secili-orta", "secili-ileri");
+      });
+
+      if (seviye === "Baslangic") {
+        kartElemani.classList.add("secili-baslangic");
+      } else if (seviye === "Orta") {
+        kartElemani.classList.add("secili-orta");
+      } else {
+        kartElemani.classList.add("secili-ileri");
+      }
+
+      const tamamBtn = document.getElementById("seviyeDevamBtn");
+      tamamBtn.classList.add("gorunur");
+      tamamBtn.style.pointerEvents = "auto";
+    }
+
+    async function seviyeOnayla() {
+      if (!seciliSeviye) return;
+
+      const sonuc = await window.KullaniciSistemi.kayitOl({
+        isim: kullaniciIsmi,
+        sifre: kullaniciSifresi,
+        cinsiyet: seciliCinsiyet,
+        dogumTarihi: "",
+        seviye: seciliSeviye
+      });
+
+      if (!sonuc.ok) {
+        alert(sonuc.mesaj);
+        return;
+      }
+
+      window.location.replace("anamenu.html");
+    }
+  </script>
+
+  <!-- Giriş Yap Modalı -->
+  <div class="giris-modal-katman" id="girisModalKatman" role="dialog" aria-modal="true" aria-labelledby="girisModalBaslik" onclick="if(event.target.id==='girisModalKatman') girisModalKapat()">
+    <form class="giris-modal-kutu" onsubmit="mevcutHesaplaGiris(event)">
+      <h2 class="giris-modal-baslik" id="girisModalBaslik">Hesabına Giriş Yap</h2>
+      <p class="giris-modal-alt-italik">Daha önce oluşturduğun bir hesabınla devam et.Günlük serin ve ilerlemen korunur.</p>
+
+      <label class="giris-alan-etiket" for="girisIsimInput">Kullanıcı Adı</label>
+      <input type="text" id="girisIsimInput" class="giris-modal-input" placeholder="Kullanıcı adını yaz..." autocomplete="username" required />
+
+      <label class="giris-alan-etiket" for="girisSifreInput">Şifre</label>
+      <input type="password" id="girisSifreInput" class="giris-modal-input" placeholder="Şifreni yaz..." autocomplete="current-password" />
+
+      <p class="giris-modal-hata" id="girisModalHata" role="alert"></p>
+      <p class="kayitli-hesap-ipucu" id="kayitliHesapSayisiNot"></p>
+
+      <div class="giris-modal-butonlar">
+        <button type="button" class="giris-ikincil-btn" style="margin-top:0;" onclick="girisModalKapat()">Vazgeç</button>
+        <button type="submit" class="devam-butonu giris-gonder-btn"><span>Giriş Yap</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mini Seviye Tespit Modalı -->
+  <div class="giris-modal-katman" id="seviyeTestModal" role="dialog" aria-modal="true" aria-labelledby="seviyeTestBaslik" onclick="if(event.target.id==='seviyeTestModal') seviyeTestiKapat()">
+    <div class="giris-modal-kutu">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
+        <h2 class="giris-modal-baslik" id="seviyeTestBaslik" style="margin:0;font-size:1.3rem;">CEFR Mini Seviye Testi</h2>
+        <button type="button" class="giris-ikincil-btn" style="padding:6px 12px !important;font-size:0.82rem !important;" onclick="seviyeTestiKapat()">Kapat</button>
+      </div>
+      <div id="seviyeTestIcerik"></div>
+    </div>
+  </div>
+</body>
+</html>

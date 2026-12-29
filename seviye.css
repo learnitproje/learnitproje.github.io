@@ -1,0 +1,262 @@
+/* Seviye seçim ekranı */
+.seviye-ekrani {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 48px;
+  z-index: 1;
+}
+
+.seviye-ekrani.aktif {
+  display: flex;
+  opacity: 0;
+  animation: yavasGelis 1s ease-out 0.1s forwards;
+}
+
+.seviye-icerik {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 56px;
+  max-width: 1120px;
+  width: 100%;
+}
+
+/* Sol taraf: 4 köşeli yıldız + italik "Son bir adım daha!" & "isim" */
+.seviye-sol {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+}
+
+.seviye-yildiz {
+  width: 58px;
+  height: 58px;
+  color: rgba(255, 255, 255, 0.94);
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.6));
+  flex-shrink: 0;
+  animation: yildizParla 3.2s ease-in-out infinite;
+}
+
+@keyframes yildizParla {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.08) rotate(6deg);
+    opacity: 1;
+  }
+}
+
+.seviye-sol-metinler {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.seviye-ust-yazi {
+  font-size: 32px;
+  font-weight: 500;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
+  line-height: 1.2;
+}
+
+.seviye-kullanici-ismi {
+  font-size: 30px;
+  font-weight: 600;
+  font-style: italic;
+  color: #e0f2fe;
+  text-shadow: 0 3px 12px rgba(15, 23, 42, 0.3);
+  line-height: 1.2;
+}
+
+/* Sağ taraf: Başlık, çizgi, 3 kart ve devam butonu */
+.seviye-sag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  max-width: 680px;
+}
+
+.seviye-baslik {
+  font-size: 36px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.seviye-ayirici {
+  width: 310px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(124, 208, 233, 0.952);
+  margin-bottom: 30px;
+}
+
+/* Kartlar dizilimi */
+.seviye-kartlar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 26px;
+}
+
+.seviye-kart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 245px;
+  padding: 22px 16px 20px;
+  border-radius: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+  color: rgba(255, 255, 255, 0.94);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.seviye-kart:hover {
+  transform: translateY(-5px);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+.kart-baslik {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Ortadaki sembol alanı */
+.kart-sembol-kutu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  margin: 12px 0;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.seviye-kart:hover .kart-sembol-kutu {
+  transform: scale(1.20);
+}
+
+.kart-sembol {
+  width: 44px;
+  height: 44px;
+}
+
+.kart-aciklama {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Seçili kart durumları (seviye yükseldikçe tonu daha da zenginleşir) */
+.seviye-kart.secili-baslangic {
+  background: rgba(56, 191, 248, 0.568);
+  border-color: #7dd3fc;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+  transform: translateY(-6px);
+}
+
+.seviye-kart.secili-orta {
+  background: rgba(55, 88, 231, 0.685);
+  border-color: #99a7ec;
+  box-shadow: 0 0 26px rgba(99, 102, 241, 0.5);
+  transform: translateY(-6px);
+}
+
+.seviye-kart.secili-ileri {
+  background: rgba(113, 11, 207, 0.479);
+  border-color: #e9d5ff;
+  box-shadow: 0 0 30px rgba(192, 132, 252, 0.6);
+  transform: translateY(-6px);
+}
+
+/* Başlangıçta gizli olan devam butonu */
+/* Sade, cam dokulu tamamlama butonu */
+.seviye-tamam-butonu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(125, 211, 252, 0.22));
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.seviye-tamam-butonu.gorunur {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.seviye-tamam-butonu:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.36), rgba(125, 211, 252, 0.34));
+  box-shadow: 0 8px 24px rgba(139, 196, 223, 0.596), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  transform: translateY(-2px);
+}
+
+.seviye-tamam-butonu:active {
+  transform: translateY(0);
+}
+
+.seviye-tamam-butonu .tamam-ikon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Küçük ekran uyumu */
+@media (max-width: 960px) {
+  .seviye-ekrani {
+    padding: 84px 20px 24px;
+    overflow-y: auto;
+  }
+
+  .seviye-icerik {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .seviye-kartlar {
+    grid-template-columns: 1fr;
+    max-width: 340px;
+  }
+
+  .seviye-kart {
+    min-height: 170px;
+  }
+}

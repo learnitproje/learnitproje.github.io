@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LearnIt Hata Defteri ve Kişisel Tekrar: Yanlış yapılan sorulara dayalı uyarlanabilir İngilizce tekrar modülü." />
+  <meta name="theme-color" content="#3b82f6" />
+  <title>LearnIt - Hata Bazlı Kişisel Tekrar</title>
+  <link rel="icon" type="image/png" href="img/image.png" />
+
+  <script src="tema_senkron.js"></script>
+  <link rel="stylesheet" href="css/arkaplan.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: var(--aktif-tema-gradyan, linear-gradient(135deg, #acccf5 0%, #3b82f6 55%, #8f46cf 100%));
+    }
+    .ust-bar {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .geri-btn, .bilgi-hap {
+      min-height: 46px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.58);
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(14px);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.94rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .geri-btn { cursor: pointer; transition: transform .18s, background .18s; }
+    .geri-btn:hover { transform: translateY(-2px); background: rgba(255,255,255,0.32); }
+
+    .kapsayici {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+    }
+    .sayfa-baslik {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+    }
+    .sayfa-alt {
+      margin: 0 0 22px;
+      opacity: 0.92;
+      line-height: 1.5;
+    }
+    .cam-kart {
+      padding: 26px;
+      border-radius: 28px;
+      border: 1.5px solid rgba(255,255,255,0.62);
+      background: linear-gradient(180deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.13) 100%);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 44px rgba(15,23,42,0.22);
+    }
+    .cam-kart, .sayfa-baslik, .sayfa-alt {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      animation: hataYavasGelis 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .cam-kart { animation-delay: 0.08s; }
+    @keyframes hataYavasGelis {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .analiz-serit {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .konu-hap {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.26);
+      border: 1px solid rgba(255,255,255,0.32);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .soru-ust {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .etiket {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.24);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .soru-metni {
+      margin: 8px 0 10px;
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+    .onceki-hata-not {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: #fecaca;
+      font-weight: 600;
+    }
+    .sik-liste {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .sik-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 15px;
+      border: 1.5px solid rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sik-btn.secili { background: rgba(255,255,255,0.32); border-color: #fff; }
+    .sik-btn.dogru { background: rgba(34,197,94,0.38); border-color: #bbf7d0; }
+    .sik-btn.yanlis { background: rgba(239,68,68,0.38); border-color: #fecaca; }
+    .cevap-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255,255,255,0.55);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .cevap-input::placeholder { color: rgba(255,255,255,0.72); }
+    .geri-bildirim {
+      min-height: 28px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .geri-bildirim.dogru { color: #bbf7d0; }
+    .geri-bildirim.yanlis { color: #fecaca; }
+    .aksiyonlar {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .btn-birincil, .btn-ikincil {
+      padding: 11px 20px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255,255,255,0.62);
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-birincil { background: rgba(255,255,255,0.92); color: #0f172a; }
+    .btn-ikincil { background: rgba(255,255,255,0.16); color: #fff; }
+    .btn-birincil:disabled { opacity: 0.45; cursor: not-allowed; }
+    .bos-kutu {
+      text-align: center;
+      padding: 28px 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="arka-plan-cizgiler" aria-hidden="true"></div>
+
+  <header class="ust-bar">
+    <button type="button" class="geri-btn" onclick="window.location.href='anamenu.html'">
+      ← Ana Menüye Dön
+    </button>
+    <div class="bilgi-hap" id="aktifHataSayac">Bekleyen Hata: 0</div>
+  </header>
+
+  <main class="kapsayici">
+    <h1 class="sayfa-baslik">Hata Bazlı Kişisel Tekrar</h1>
+    <p class="sayfa-alt">
+      Alıştırmalarda yanlış yaptığın veya atladığın sorular burada toplanır. Doğru yanıtladığın her soru hata defterinden mezun olur ve sana ekstra XP kazandırır.
+    </p>
+
+    <div class="analiz-serit" id="analizSerit"></div>
+
+    <section class="cam-kart" id="tekrarKart" aria-live="polite"></section>
+  </main>
+
+  <script src="kullanici_sistemi.js"></script>
+  <script src="gunluk_pratik_durum.js"></script>
+  <script src="odul_sistemi.js"></script>
+  <script>
+    let hatalar = [];
+    let aktifIndex = 0;
+    let seciliSecenek = null;
+    let cevaplandi = false;
+    let duzeltilenSayi = 0;
+    let oturumBaslangic = Date.now();
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function metinTemizle(str) {
+      return String(str || "")
+        .toLocaleLowerCase("tr-TR")
+        .replace(/ı/g, "i")
+        .replace(/[.,!?;:'"()]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function analizSeridiCiz() {
+      const serit = document.getElementById("analizSerit");
+      const zayif = window.OdulSistemi?.zayifKonulariAl() || [];
+      document.getElementById("aktifHataSayac").textContent = `Bekleyen Hata: ${hatalar.length}`;
+      if (!zayif.length) {
+        serit.innerHTML = "";
+        return;
+      }
+      serit.innerHTML = zayif
+        .slice(0, 5)
+        .map((z) => `<span class="konu-hap">📌 ${escapeHtml(z.konu)} (${z.puan} hata)</span>`)
+        .join("");
+    }
+
+    function kartCiz() {
+      const kart = document.getElementById("tekrarKart");
+      analizSeridiCiz();
+
+      if (!hatalar.length) {
+        kart.innerHTML = `
+          <div class="bos-kutu">
+            <h2 style="margin:0 0 10px;font-size:1.5rem;">🎉 Harika! Bekleyen hatan yok.</h2>
+            <p style="opacity:0.9;margin:0 0 20px;">Yeni alıştırmalar çözdükçe yanlış yaptığın konular burada kişisel tekrar oturumu olarak hazırlanır.</p>
+            <button type="button" class="btn-birincil" onclick="window.location.href='gunun_pratigi.html'">Günün Pratiğine Git</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (aktifIndex >= hatalar.length) {
+        const toplam = hatalar.length;
+        window.KullaniciSistemi?.oturumVerisiKaydet?.({
+          mod: "hata_tekrari",
+          seviye: window.KullaniciSistemi?.aktifHesapAl()?.seviye || "Orta",
+          dogru: duzeltilenSayi,
+          yanlis: Math.max(0, toplam - duzeltilenSayi),
+          atlanan: 0,
+          toplam,
+          basariYuzde: Math.round((duzeltilenSayi / Math.max(1, toplam)) * 100),
+          sureSn: Math.max(1, Math.round((Date.now() - oturumBaslangic) / 1000))
+        });
+
+        kart.innerHTML = `
+          <div class="bos-kutu">
+            <h2 style="margin:0 0 10px;font-size:1.55rem;">Tekrar Oturumu Tamamlandı!</h2>
+            <p style="opacity:0.92;margin:0 0 18px;">${toplam} hatalı sorudan <strong>${duzeltilenSayi}</strong> tanesini düzelttin ve +${duzeltilenSayi * 12} XP kazandın.</p>
+            <div class="aksiyonlar" style="justify-content:center;">
+              <button type="button" class="btn-ikincil" onclick="window.location.reload()">Kalanları Tekrarla</button>
+              <button type="button" class="btn-birincil" onclick="window.location.href='anamenu.html'">Ana Menüye Dön</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const h = hatalar[aktifIndex];
+      seciliSecenek = null;
+      cevaplandi = false;
+
+      const secenekVar = Array.isArray(h.secenekler) && h.secenekler.length >= 2;
+
+      kart.innerHTML = `
+        <div class="soru-ust">
+          <span class="etiket">${escapeHtml(h.konu)} · ${escapeHtml(h.mod.toUpperCase())}</span>
+          <span class="etiket">Tekrar ${aktifIndex + 1} / ${hatalar.length}</span>
+        </div>
+        <p class="soru-metni">${escapeHtml(h.soruMetni)}</p>
+        <p class="onceki-hata-not">Önceki yanıtın: ${escapeHtml(h.kullaniciCevabi)}</p>
+
+        ${
+          secenekVar
+            ? `<div class="sik-liste" id="sikListe">${h.secenekler
+                .map(
+                  (s, i) =>
+                    `<button type="button" class="sik-btn" data-val="${escapeHtml(s)}" onclick="secenekSec(this, ${i})">${String.fromCharCode(65 + i)}. ${escapeHtml(s)}</button>`
+                )
+                .join("")}</div>`
+            : `<input type="text" class="cevap-input" id="tekrarInput" placeholder="Doğru cevabı yaz..." autocomplete="off" />`
+        }
+
+        <div class="geri-bildirim" id="geriBildirim"></div>
+        <div class="aksiyonlar">
+          <button type="button" class="btn-ikincil" onclick="dinle('${escapeHtml(h.dogruCevap)}')">🔊 Doğru İfadeyi Dinle</button>
+          <button type="button" class="btn-birincil" id="kontrolBtn" onclick="cevapKontrol()">Kontrol Et</button>
+        </div>
+      `;
+
+      document.getElementById("tekrarInput")?.focus();
+      document.getElementById("tekrarInput")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          cevapKontrol();
+        }
+      });
+    }
+
+    function dinle(metin) {
+      window.OdulSistemi?.sesliOku(metin, 0.9, "en-US");
+    }
+
+    function secenekSec(btn, idx) {
+      if (cevaplandi) return;
+      seciliSecenek = btn.dataset.val;
+      document.querySelectorAll(".sik-btn").forEach((b) => b.classList.remove("secili"));
+      btn.classList.add("secili");
+    }
+
+    function cevapKontrol() {
+      const h = hatalar[aktifIndex];
+      if (!h) return;
+
+      if (cevaplandi) {
+        aktifIndex += 1;
+        kartCiz();
+        return;
+      }
+
+      const secenekVar = Array.isArray(h.secenekler) && h.secenekler.length >= 2;
+      const kullaniciCevap = secenekVar
+        ? seciliSecenek
+        : document.getElementById("tekrarInput")?.value.trim();
+
+      const geri = document.getElementById("geriBildirim");
+      if (!kullaniciCevap) {
+        geri.textContent = "Lütfen bir yanıt seç veya yaz.";
+        geri.className = "geri-bildirim yanlis";
+        return;
+      }
+
+      cevaplandi = true;
+      const olasiCevaplar = h.dogruCevap.split("/").map((c) => metinTemizle(c));
+      const dogruMu = olasiCevaplar.includes(metinTemizle(kullaniciCevap));
+
+      if (secenekVar) {
+        document.querySelectorAll(".sik-btn").forEach((b) => {
+          b.disabled = true;
+          if (olasiCevaplar.includes(metinTemizle(b.dataset.val))) b.classList.add("dogru");
+          else if (b.dataset.val === seciliSecenek && !dogruMu) b.classList.add("yanlis");
+        });
+      } else {
+        document.getElementById("tekrarInput").disabled = true;
+      }
+
+      window.OdulSistemi?.hataYanitla(h.id, dogruMu);
+
+      if (dogruMu) {
+        duzeltilenSayi += 1;
+        geri.textContent = `Harika! Hata düzeltildi (+12 XP). ${h.aciklama || ""}`;
+        geri.className = "geri-bildirim dogru";
+      } else {
+        geri.textContent = `Henüz olmadı. Doğru yanıt: ${h.dogruCevap}. ${h.aciklama || ""}`;
+        geri.className = "geri-bildirim yanlis";
+      }
+
+      document.getElementById("kontrolBtn").textContent =
+        aktifIndex === hatalar.length - 1 ? "Özeti Gör" : "Sonraki Hata →";
+    }
+
+    hatalar = window.OdulSistemi?.aktifHatalariAl() || [];
+    kartCiz();
+  </script>
+</body>
+</html>
